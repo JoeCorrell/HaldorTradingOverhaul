@@ -16,6 +16,8 @@ namespace HaldorTradingOverhaul
         private static FieldInfo _itemListBaseSizeField;
         private static FieldInfo _traderField;
         private static MethodInfo _getPlayerCoinsMethod;
+        private static MethodInfo _selectItemMethod;
+        private static MethodInfo _onSelectedItemMethod;
         private static bool _reflectionCached;
 
         private static void CacheReflection()
@@ -27,48 +29,117 @@ namespace HaldorTradingOverhaul
 
             try
             {
-                Type t = typeof(StoreGui);
+                Type storeType = typeof(StoreGui);
                 BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
 
-                _itemListField = t.GetField("m_itemList", flags);
-                _itemListBaseSizeField = t.GetField("m_itemlistBaseSize", flags);
-                _traderField = t.GetField("m_trader", flags);
-                _getPlayerCoinsMethod = t.GetMethod("GetPlayerCoins", flags);
+                _itemListField = storeType.GetField("m_itemList", flags);
+                _itemListBaseSizeField = storeType.GetField("m_itemlistBaseSize", flags);
+                _traderField = storeType.GetField("m_trader", flags);
+                _getPlayerCoinsMethod = storeType.GetMethod("GetPlayerCoins", flags);
+                _selectItemMethod = storeType.GetMethod("SelectItem", flags, null, new[] { typeof(int), typeof(bool) }, null);
+                _onSelectedItemMethod = storeType.GetMethod("OnSelectedItem", flags, null, new[] { typeof(GameObject) }, null);
             }
             catch (Exception ex)
             {
-                HaldorTradingOverhaul.Log.LogWarning($"[StoreGuiPatches] Reflection failed: {ex.Message}");
+                HaldorTradingOverhaul.Log.LogWarning($"[StoreGuiPatches] Reflection cache failed: {ex.Message}");
             }
         }
 
         private static List<GameObject> GetItemList(StoreGui gui)
         {
-            if (_itemListField != null)
-            {
-                try { return (List<GameObject>)_itemListField.GetValue(gui); }
-                catch { }
-            }
-            return null;
+            if (_itemListField == null || gui == null)
+                return null;
+            try { return (List<GameObject>)_itemListField.GetValue(gui); }
+            catch { return null; }
         }
 
         private static Trader GetTrader(StoreGui gui)
         {
-            if (_traderField != null)
-            {
-                try { return (Trader)_traderField.GetValue(gui); }
-                catch { }
-            }
-            return null;
+            if (_traderField == null || gui == null)
+                return null;
+            try { return (Trader)_traderField.GetValue(gui); }
+            catch { return null; }
         }
 
         private static int GetPlayerCoins(StoreGui gui)
         {
-            if (_getPlayerCoinsMethod != null)
+            if (_getPlayerCoinsMethod == null || gui == null)
+                return 0;
+            try { return (int)_getPlayerCoinsMethod.Invoke(gui, null); }
+            catch { return 0; }
+        }
+
+        private static void CallSelectItem(StoreGui gui, int index, bool center)
+        {
+            if (_selectItemMethod == null || gui == null)
+                return;
+            try { _selectItemMethod.Invoke(gui, new object[] { index, center }); }
+            catch { }
+        }
+
+        private static void CallOnSelectedItem(StoreGui gui, GameObject element)
+        {
+            if (_onSelectedItemMethod == null || gui == null)
+                return;
+            try { _onSelectedItemMethod.Invoke(gui, new object[] { element }); }
+            catch { }
+        }
+
+        /// <summary>
+        /// Clear vanilla trader items so only our config items appear.
+        /// </summary>
+        [HarmonyPatch(typeof(Trader), "GetAvailableItems")]
+        [HarmonyPostfix]
+        private static void Trader_GetAvailableItems_Postfix(Trader __instance, List<Trader.TradeItem> __result)
+        {
+            // Only clear for Haldor
+            if (__instance == null || __result == null)
+                return;
+
+            string traderName = __instance.m_name;
+            if (string.IsNullOrEmpty(traderName))
+                return;
+
+            // Check if this is Haldor (case-insensitive check for various possible names)
+            bool isHaldor = traderName.IndexOf("Haldor", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            traderName.IndexOf("$npc_haldor", StringComparison.OrdinalIgnoreCase) >= 0;
+
+            if (isHaldor)
             {
-                try { return (int)_getPlayerCoinsMethod.Invoke(gui, null); }
-                catch { }
+                __result.Clear();
             }
-            return 0;
+        }
+
+        /// <summary>
+        /// Fix GetSelectedItemIndex to properly scan for selected items.
+        /// This is critical for controller navigation to work past the visible list.
+        /// </summary>
+        [HarmonyPatch(typeof(StoreGui), "GetSelectedItemIndex")]
+        [HarmonyPrefix]
+        private static bool StoreGui_GetSelectedItemIndex_Prefix(StoreGui __instance, ref int __result)
+        {
+            if (!UIManager.IsOpen())
+                return true;
+
+            List<GameObject> itemList = GetItemList(__instance);
+            if (itemList == null)
+                return true;
+
+            __result = -1;
+            for (int i = 0; i < itemList.Count; i++)
+            {
+                if (itemList[i] == null)
+                    continue;
+
+                Transform selected = itemList[i].transform.Find("selected");
+                if (selected != null && selected.gameObject.activeSelf)
+                {
+                    __result = i;
+                    break;
+                }
+            }
+
+            return false;
         }
 
         [HarmonyPatch(typeof(StoreGui), "Show")]
@@ -86,9 +157,6 @@ namespace HaldorTradingOverhaul
             UIManager.OnStoreClosed();
         }
 
-        /// <summary>
-        /// Update coins display each frame
-        /// </summary>
         [HarmonyPatch(typeof(StoreGui), "Update")]
         [HarmonyPostfix]
         private static void StoreGui_Update_Postfix(StoreGui __instance)
@@ -101,7 +169,6 @@ namespace HaldorTradingOverhaul
 
         /// <summary>
         /// Replace FillList to add custom buy items from JSON config.
-        /// Uses vanilla's OnSelectedItem for button clicks so m_selectedItem gets set properly.
         /// </summary>
         [HarmonyPatch(typeof(StoreGui), "FillList")]
         [HarmonyPrefix]
@@ -119,7 +186,20 @@ namespace HaldorTradingOverhaul
                 }
 
                 int playerCoins = GetPlayerCoins(__instance);
-                int selectedIndex = __instance.GetSelectedItemIndex();
+                
+                // Find currently selected index by scanning for "selected" child
+                int selectedIndex = -1;
+                for (int i = 0; i < itemList.Count; i++)
+                {
+                    if (itemList[i] == null)
+                        continue;
+                    Transform selected = itemList[i].transform.Find("selected");
+                    if (selected != null && selected.gameObject.activeSelf)
+                    {
+                        selectedIndex = i;
+                        break;
+                    }
+                }
 
                 // Clear existing items
                 foreach (GameObject item in itemList)
@@ -128,12 +208,13 @@ namespace HaldorTradingOverhaul
                 }
                 itemList.Clear();
 
-                // Get trader and vanilla items
+                // Get trader - vanilla items already cleared by our Trader patch
                 Trader trader = GetTrader(__instance);
                 List<Trader.TradeItem> allTradeItems = new List<Trader.TradeItem>();
 
                 if (trader != null)
                 {
+                    // This will return empty for Haldor due to our patch
                     allTradeItems.AddRange(trader.GetAvailableItems());
                 }
 
@@ -143,7 +224,6 @@ namespace HaldorTradingOverhaul
                     if (string.IsNullOrEmpty(entry.prefab))
                         continue;
 
-                    // Check global key requirement
                     if (!string.IsNullOrEmpty(entry.requiredGlobalKey))
                     {
                         if (ZoneSystem.instance == null || !ZoneSystem.instance.GetGlobalKey(entry.requiredGlobalKey))
@@ -158,7 +238,6 @@ namespace HaldorTradingOverhaul
                     if (itemDrop == null || itemDrop.m_itemData == null || itemDrop.m_itemData.m_shared == null)
                         continue;
 
-                    // Create TradeItem for custom entry
                     Trader.TradeItem customItem = new Trader.TradeItem
                     {
                         m_prefab = itemDrop,
@@ -178,7 +257,7 @@ namespace HaldorTradingOverhaul
                     catch { }
                 }
 
-                // Set list size
+                // Set list content size
                 float contentHeight = allTradeItems.Count * __instance.m_itemSpacing;
                 float listHeight = Mathf.Max(itemListBaseSize, contentHeight);
                 __instance.m_listRoot.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, listHeight);
@@ -195,7 +274,6 @@ namespace HaldorTradingOverhaul
                     GameObject element = UnityEngine.Object.Instantiate(__instance.m_listElement, __instance.m_listRoot);
                     element.SetActive(true);
 
-                    // Position
                     RectTransform rowRect = element.transform as RectTransform;
                     float listWidth = __instance.m_listRoot.rect.width;
                     float rowWidth = rowRect.rect.width;
@@ -250,16 +328,13 @@ namespace HaldorTradingOverhaul
                         }
                     }
 
-                    // Disable tooltip (optional - can enable if you want tooltips)
-                    UIManager.DisableTooltip(element);
-
-                    // IMPORTANT: Use vanilla's OnSelectedItem for click handling
-                    // This properly sets m_selectedItem which is required for buying
+                    // Click handler - use vanilla's OnSelectedItem to set m_selectedItem properly
                     Button button = element.GetComponent<Button>();
                     if (button != null)
                     {
                         GameObject capturedElement = element;
-                        button.onClick.AddListener(() => __instance.OnSelectedItem(capturedElement));
+                        StoreGui capturedStore = __instance;
+                        button.onClick.AddListener(() => CallOnSelectedItem(capturedStore, capturedElement));
                     }
 
                     itemList.Add(element);
@@ -271,31 +346,28 @@ namespace HaldorTradingOverhaul
                     UIManager.FillSellableList();
                 }
 
-                int vanillaCount = trader?.GetAvailableItems()?.Count ?? 0;
-                int customCount = allTradeItems.Count - vanillaCount;
-                HaldorTradingOverhaul.Log.LogInfo($"[FillList] {vanillaCount} vanilla + {customCount} custom = {allTradeItems.Count} total items");
-
                 // Restore selection
                 if (itemList.Count > 0)
                 {
-                    __instance.SelectItem(Mathf.Clamp(selectedIndex, 0, itemList.Count - 1), false);
+                    int newIndex = Mathf.Clamp(selectedIndex, 0, itemList.Count - 1);
+                    CallSelectItem(__instance, newIndex, false);
                 }
 
-                return false; // Skip vanilla
+                return false;
             }
             catch (Exception ex)
             {
                 HaldorTradingOverhaul.Log.LogError($"[FillList] Fatal error: {ex}");
-                return true; // Fallback to vanilla
+                return true;
             }
         }
 
         /// <summary>
-        /// Clamp SelectItem index and deselect sell side when selecting buy side.
+        /// Fix SelectItem to clamp index and ensure center works for first item.
         /// </summary>
         [HarmonyPatch(typeof(StoreGui), "SelectItem")]
         [HarmonyPrefix]
-        private static void StoreGui_SelectItem_Prefix(StoreGui __instance, ref int index)
+        private static void StoreGui_SelectItem_Prefix(StoreGui __instance, ref int index, ref bool center)
         {
             if (!UIManager.IsOpen())
                 return;
@@ -310,6 +382,9 @@ namespace HaldorTradingOverhaul
                     index = -1;
                 else
                     index = Mathf.Clamp(index, 0, itemList.Count - 1);
+
+                // Always center on first item
+                center = center || index == 0;
 
                 // Deselect sell side when selecting buy side
                 UIManager.DeselectSellSide();
@@ -331,11 +406,24 @@ namespace HaldorTradingOverhaul
                 return true;
 
             int sellIndex = UIManager.GetSelectedSellIndex();
-            int buyIndex = __instance.GetSelectedItemIndex();
             int buyCount = buyList.Count;
             int sellCount = UIManager.SellItemList.Count;
 
-            // D-Pad Down - navigate down in current list
+            // Get buy index by scanning for selected child
+            int buyIndex = -1;
+            for (int i = 0; i < buyList.Count; i++)
+            {
+                if (buyList[i] == null)
+                    continue;
+                Transform selected = buyList[i].transform.Find("selected");
+                if (selected != null && selected.gameObject.activeSelf)
+                {
+                    buyIndex = i;
+                    break;
+                }
+            }
+
+            // D-Pad Down
             if (ZInput.GetButtonDown("JoyDPadDown"))
             {
                 if (sellIndex != -1)
@@ -344,12 +432,12 @@ namespace HaldorTradingOverhaul
                 }
                 else if (buyIndex != -1)
                 {
-                    __instance.SelectItem(Mathf.Min(buyCount - 1, buyIndex + 1), true);
+                    CallSelectItem(__instance, Mathf.Min(buyCount - 1, buyIndex + 1), true);
                 }
                 return false;
             }
 
-            // D-Pad Up - navigate up in current list
+            // D-Pad Up
             if (ZInput.GetButtonDown("JoyDPadUp"))
             {
                 if (sellIndex != -1)
@@ -358,7 +446,7 @@ namespace HaldorTradingOverhaul
                 }
                 else if (buyIndex != -1)
                 {
-                    __instance.SelectItem(Mathf.Max(0, buyIndex - 1), true);
+                    CallSelectItem(__instance, Mathf.Max(0, buyIndex - 1), true);
                 }
                 return false;
             }
@@ -368,24 +456,24 @@ namespace HaldorTradingOverhaul
             {
                 if (ZInput.GetButtonDown("JoyLStickDown"))
                 {
-                    __instance.SelectItem(Mathf.Min(buyCount - 1, buyIndex + 1), true);
+                    CallSelectItem(__instance, Mathf.Min(buyCount - 1, Mathf.Max(0, buyIndex) + 1), true);
                     return false;
                 }
                 if (ZInput.GetButtonDown("JoyLStickUp"))
                 {
-                    __instance.SelectItem(Mathf.Max(0, buyIndex - 1), true);
+                    CallSelectItem(__instance, Mathf.Max(0, buyIndex - 1), true);
                     return false;
                 }
             }
 
-            // D-Pad/Right Stick Left - switch to buy list
+            // D-Pad Left / Right Stick Left - switch to buy list
             if (buyCount > 0 && (ZInput.GetButtonDown("JoyDPadLeft") || ZInput.GetButtonDown("JoyRStickLeft")))
             {
-                __instance.SelectItem(Mathf.Min(buyCount - 1, Mathf.Max(buyIndex, 0)), true);
+                CallSelectItem(__instance, Mathf.Min(buyCount - 1, Mathf.Max(buyIndex, 0)), true);
                 return false;
             }
 
-            // D-Pad/Right Stick Right - switch to sell list
+            // D-Pad Right / Right Stick Right - switch to sell list
             if (sellCount > 0 && (ZInput.GetButtonDown("JoyDPadRight") || ZInput.GetButtonDown("JoyRStickRight")))
             {
                 UIManager.SelectSellItem(Mathf.Min(sellCount - 1, Mathf.Max(sellIndex, 0)), true);
@@ -397,7 +485,7 @@ namespace HaldorTradingOverhaul
             {
                 if (ZInput.GetButtonDown("JoyRStickDown"))
                 {
-                    UIManager.SelectSellItem(Mathf.Min(sellCount - 1, sellIndex + 1), true);
+                    UIManager.SelectSellItem(Mathf.Min(sellCount - 1, Mathf.Max(0, sellIndex) + 1), true);
                     return false;
                 }
                 if (ZInput.GetButtonDown("JoyRStickUp"))
@@ -407,29 +495,27 @@ namespace HaldorTradingOverhaul
                 }
             }
 
-            return false; // Skip vanilla gamepad handling
+            return false;
         }
 
         /// <summary>
-        /// Intercept SellItem to use our sell list instead.
+        /// Intercept SellItem - this is called when pressing X on controller or clicking Sell button.
         /// </summary>
         [HarmonyPatch(typeof(StoreGui), "SellItem")]
         [HarmonyPrefix]
-        private static bool StoreGui_SellItem_Prefix()
+        private static bool StoreGui_SellItem_Prefix(StoreGui __instance)
         {
             if (!UIManager.IsOpen())
                 return true;
 
-            if (UIManager.GetSelectedSellIndex() >= 0)
-            {
-                UIManager.SellSelectedItem();
-            }
+            // Always try to sell - UIManager will check if there's a valid selection
+            UIManager.SellSelectedItem(__instance);
 
             return false;
         }
 
         /// <summary>
-        /// When buy item is selected, deselect sell side.
+        /// When buy item is selected via click, deselect sell side.
         /// </summary>
         [HarmonyPatch(typeof(StoreGui), "OnSelectedItem")]
         [HarmonyPostfix]
@@ -442,8 +528,7 @@ namespace HaldorTradingOverhaul
         }
 
         /// <summary>
-        /// After buying, refresh the sell list (inventory changed).
-        /// Let vanilla handle the actual purchase - we don't need a prefix.
+        /// After buying, refresh the sell list.
         /// </summary>
         [HarmonyPatch(typeof(StoreGui), "BuySelectedItem")]
         [HarmonyPostfix]
