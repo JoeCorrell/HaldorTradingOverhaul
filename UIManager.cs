@@ -12,6 +12,7 @@ namespace HaldorOverhaul
     {
         private const float PositionDelta = 35f;
         private const float SellPanelOffset = 250f;
+        private static readonly HashSet<int> AdjustedStores = new HashSet<int>();
 
         // UI References
         private static GameObject _sellPanel;
@@ -20,6 +21,7 @@ namespace HaldorOverhaul
         private static GameObject _sellListElementPrefab;
         private static ScrollRectEnsureVisible _sellItemEnsureVisible;
         private static TMP_Text _playerCoinsText;
+        private static int _lastInventoryHash = -1;
 
         // List sizing
         private static float _itemSpacing;
@@ -102,41 +104,33 @@ namespace HaldorOverhaul
             if (gui == null || Player.m_localPlayer == null) return;
 
             CacheLocalization();
-            _currentStore = gui;
+            bool needsRecreate = !StoreGuiPatches.IsInitialized();
 
-            // Check if panel needs to be recreated
-            bool needsRecreate = false;
-            
-            // Check if _sellPanel is null or destroyed
-            if (_sellPanel == null)
+            if (_sellPanel == null || !_sellPanel)
             {
                 needsRecreate = true;
             }
             else
             {
-                // Check if the panel was destroyed (Unity destroyed object check)
                 try
                 {
-                    // Accessing .transform on a destroyed object will fail or return null
                     Transform panelTransform = _sellPanel.transform;
-                    if (panelTransform == null)
+                    Transform parent = panelTransform?.parent;
+                    if (panelTransform == null || parent == null || parent != gui.m_rootPanel.transform)
                     {
+                        HaldorOverhaul.Log.LogInfo("[UIManager] Detected stale sell panel, recreating...");
                         needsRecreate = true;
                     }
-                    else
+                    else if (_sellListRoot == null || !_sellListRoot ||
+                             _sellListElementPrefab == null || !_sellListElementPrefab ||
+                             _sellButton == null || !_sellButton)
                     {
-                        // Check if parent matches current store (panel from old session)
-                        Transform parent = panelTransform.parent;
-                        if (parent == null || parent != gui.m_rootPanel.transform)
-                        {
-                            HaldorOverhaul.Log.LogInfo("[UIManager] Detected stale sell panel, recreating...");
-                            needsRecreate = true;
-                        }
+                        HaldorOverhaul.Log.LogInfo("[UIManager] Missing sell UI references, recreating...");
+                        needsRecreate = true;
                     }
                 }
                 catch
                 {
-                    // Object was destroyed
                     needsRecreate = true;
                 }
             }
@@ -147,6 +141,8 @@ namespace HaldorOverhaul
                 InitSellPanel(gui);
             }
 
+            _currentStore = gui;
+
             if (_sellPanel != null)
             {
                 try { _sellPanel.SetActive(true); }
@@ -154,6 +150,8 @@ namespace HaldorOverhaul
             }
 
             FillSellableList();
+            UpdateCoinsDisplay(gui);
+            ResetBuyListScroll(gui);
         }
 
         /// <summary>
@@ -161,6 +159,9 @@ namespace HaldorOverhaul
         /// </summary>
         private static void ResetUIReferences()
         {
+            if (_sellPanel != null)
+                UnityEngine.Object.Destroy(_sellPanel);
+
             _sellPanel = null;
             _sellButton = null;
             _sellListRoot = null;
@@ -170,17 +171,16 @@ namespace HaldorOverhaul
             SellItemList.Clear();
             SellRows.Clear();
             _selectedSellIndex = -1;
-            
+            _lastInventoryHash = -1;
+            _currentStore = null;
+
             // Also reset patch initialization flag
             StoreGuiPatches.ResetInitialization();
         }
 
         internal static void OnStoreClosed()
         {
-            if (_sellPanel != null)
-                _sellPanel.SetActive(false);
-
-            _currentStore = null;
+            ResetUIReferences();
         }
 
         private static void InitSellPanel(StoreGui gui)
@@ -189,101 +189,132 @@ namespace HaldorOverhaul
             {
                 if (gui == null || gui.m_rootPanel == null || gui.m_listElement == null) return;
 
-            _itemSpacing = gui.m_itemSpacing;
+                _itemSpacing = gui.m_itemSpacing;
 
-            try
-            {
-                FieldInfo baseSizeField = typeof(StoreGui).GetField("m_itemlistBaseSize",
-                    BindingFlags.NonPublic | BindingFlags.Instance);
-                _itemListBaseSize = baseSizeField != null ? (float)baseSizeField.GetValue(gui) : 300f;
-            }
-            catch { _itemListBaseSize = 300f; }
+                int guiId = gui.GetInstanceID();
+                bool alreadyAdjusted = AdjustedStores.Contains(guiId);
 
-            // Clone buy panel
-            _sellPanel = UnityEngine.Object.Instantiate(gui.m_rootPanel, gui.m_rootPanel.transform);
-            _sellPanel.name = "StoreSell";
-            _sellPanel.SetActive(true);
-            _sellPanel.transform.localPosition = new Vector3(SellPanelOffset, 0f, 0f);
+                try
+                {
+                    FieldInfo baseSizeField = typeof(StoreGui).GetField("m_itemlistBaseSize",
+                        BindingFlags.NonPublic | BindingFlags.Instance);
+                    _itemListBaseSize = baseSizeField != null ? (float)baseSizeField.GetValue(gui) : 300f;
+                }
+                catch { _itemListBaseSize = 300f; }
 
-            // Expand buy panel
-            RectTransform rootRect = gui.m_rootPanel.GetComponent<RectTransform>();
-            rootRect.sizeDelta += new Vector2(0f, PositionDelta);
+                // Clone buy panel
+                _sellPanel = UnityEngine.Object.Instantiate(gui.m_rootPanel, gui.m_rootPanel.transform);
+                _sellPanel.name = "StoreSell";
+                _sellPanel.SetActive(true);
+                _sellPanel.transform.localPosition = new Vector3(SellPanelOffset, 0f, 0f);
 
-            RectTransform listElementRect = gui.m_listElement.GetComponent<RectTransform>();
-            listElementRect.localPosition -= new Vector3(0f, PositionDelta, 0f);
+                if (!alreadyAdjusted)
+                {
+                    RectTransform rootRect = gui.m_rootPanel.GetComponent<RectTransform>();
+                    rootRect.sizeDelta += new Vector2(0f, PositionDelta);
 
-            // Remove duplicate elements
-            DestroyChildSafe(_sellPanel.transform, "SellPanel");
-            DestroyChildSafe(_sellPanel.transform, "border (1)");
-            DestroyChildSafe(_sellPanel.transform, "bkg");
+                    RectTransform listElementRect = gui.m_listElement.GetComponent<RectTransform>();
+                    listElementRect.localPosition -= new Vector3(0f, PositionDelta, 0f);
 
-            // Move buy panel elements
-            Transform buyItemList = gui.m_rootPanel.transform.Find("ItemList");
-            if (buyItemList != null)
-                buyItemList.localPosition -= new Vector3(0f, PositionDelta, 0f);
+                    Transform buyItemList = gui.m_rootPanel.transform.Find("ItemList");
+                    if (buyItemList != null)
+                        buyItemList.localPosition -= new Vector3(0f, PositionDelta, 0f);
 
-            Transform buyCoins = gui.m_rootPanel.transform.Find("coins");
-            if (buyCoins != null)
-                buyCoins.gameObject.SetActive(false);
+                    Transform buyCoins = gui.m_rootPanel.transform.Find("coins");
+                    if (buyCoins != null)
+                        buyCoins.gameObject.SetActive(false);
 
-            // Move sell panel elements
+                    Transform buyBorder = gui.m_rootPanel.transform.Find("border (1)");
+                    if (buyBorder != null)
+                    {
+                        RectTransform borderRect = buyBorder.GetComponent<RectTransform>();
+                        if (borderRect != null)
+                            borderRect.anchorMax = new Vector2(2f, 1f);
+                    }
+
+                    AdjustedStores.Add(guiId);
+                }
+
+                // Remove duplicate elements
+                DestroyChildSafe(_sellPanel.transform, "SellPanel");
+                DestroyChildSafe(_sellPanel.transform, "border (1)");
+                DestroyChildSafe(_sellPanel.transform, "bkg");
+
+            // Align sell panel elements to match current buy panel positions
+            Transform buyItemListAlign = gui.m_rootPanel.transform.Find("ItemList");
             Transform sellItemListTransform = _sellPanel.transform.Find("ItemList");
-            if (sellItemListTransform != null)
-                sellItemListTransform.localPosition -= new Vector3(0f, PositionDelta, 0f);
+            if (sellItemListTransform != null && buyItemListAlign != null)
+                sellItemListTransform.localPosition = buyItemListAlign.localPosition;
 
+            Transform buyCoinsAlign = gui.m_rootPanel.transform.Find("coins");
             Transform sellCoins = _sellPanel.transform.Find("coins");
             if (sellCoins != null)
             {
-                sellCoins.localPosition -= new Vector3(0f, PositionDelta, 0f);
+                sellCoins.gameObject.SetActive(true);
+
+                if (buyCoinsAlign != null)
+                    sellCoins.localPosition = buyCoinsAlign.localPosition;
+
                 Transform coinsText = sellCoins.Find("coins");
                 if (coinsText != null)
                     _playerCoinsText = coinsText.GetComponent<TMP_Text>();
             }
 
-            // Get sell list components
-            Transform sellItems = _sellPanel.transform.Find("ItemList/Items");
-            if (sellItems == null) return;
+                // Get sell list components
+                Transform sellItems = _sellPanel.transform.Find("ItemList/Items");
+                if (sellItems == null) return;
 
-            Transform listRootTransform = sellItems.Find("ListRoot");
-            Transform listElementTransform = sellItems.Find("ItemElement");
+                Transform listRootTransform = sellItems.Find("ListRoot");
+                Transform listElementTransform = sellItems.Find("ItemElement");
 
-            if (listRootTransform == null || listElementTransform == null) return;
+                if (listRootTransform == null || listElementTransform == null) return;
 
-            _sellListRoot = listRootTransform.GetComponent<RectTransform>();
-            _sellListElementPrefab = listElementTransform.gameObject;
-            _sellItemEnsureVisible = sellItems.GetComponent<ScrollRectEnsureVisible>();
+                _sellListRoot = listRootTransform.GetComponent<RectTransform>();
+                _sellListElementPrefab = listElementTransform.gameObject;
+                _sellItemEnsureVisible = sellItems.GetComponent<ScrollRectEnsureVisible>();
 
-            _sellListElementPrefab.SetActive(false);
+                _sellListElementPrefab.SetActive(false);
 
-            // Clear cloned items
-            for (int i = _sellListRoot.childCount - 1; i >= 0; i--)
-            {
-                Transform child = _sellListRoot.GetChild(i);
-                if (child.gameObject != _sellListElementPrefab)
-                    UnityEngine.Object.Destroy(child.gameObject);
-            }
+                // Clear cloned items
+                for (int i = _sellListRoot.childCount - 1; i >= 0; i--)
+                {
+                    Transform child = _sellListRoot.GetChild(i);
+                    if (child.gameObject != _sellListElementPrefab)
+                        UnityEngine.Object.Destroy(child.gameObject);
+                }
 
-            // Set headers
-            Transform buyTopic = gui.m_rootPanel.transform.Find("topic");
-            if (buyTopic != null)
-            {
-                TMP_Text buyHeader = buyTopic.GetComponent<TMP_Text>();
-                if (buyHeader != null)
-                    buyHeader.text = "Buy";
-            }
+                // Set headers
+                Transform buyTopic = gui.m_rootPanel.transform.Find("topic");
+                if (buyTopic != null)
+                {
+                    TMP_Text buyHeader = buyTopic.GetComponent<TMP_Text>();
+                    if (buyHeader != null)
+                        buyHeader.text = "Buy";
+                }
 
-            Transform sellTopic = _sellPanel.transform.Find("topic");
-            if (sellTopic != null)
-            {
-                TMP_Text sellHeader = sellTopic.GetComponent<TMP_Text>();
-                if (sellHeader != null)
-                    sellHeader.text = "Sell";
-            }
+                Transform sellTopic = _sellPanel.transform.Find("topic");
+                if (sellTopic != null)
+                {
+                    TMP_Text sellHeader = sellTopic.GetComponent<TMP_Text>();
+                    if (sellHeader != null)
+                        sellHeader.text = "Sell";
+                }
 
-            // Setup sell button
+                // Setup sell button
             Transform sellButtonTransform = _sellPanel.transform.Find("BuyButton");
             if (sellButtonTransform != null)
             {
+                // Align sell button position with the buy button to avoid drift on reopen
+                Transform buyButtonTransform = gui.m_rootPanel.transform.Find("BuyButton");
+                if (buyButtonTransform != null)
+                {
+                    sellButtonTransform.localPosition = buyButtonTransform.localPosition;
+                }
+                else
+                {
+                    sellButtonTransform.localPosition -= new Vector3(0f, PositionDelta, 0f);
+                }
+
                 Transform textTransform = sellButtonTransform.Find("Text");
                 if (textTransform != null)
                 {
@@ -292,47 +323,36 @@ namespace HaldorOverhaul
                         buttonLabel.text = "Sell";
                 }
 
-                sellButtonTransform.localPosition -= new Vector3(0f, PositionDelta, 0f);
-
                 UIGamePad gamepad = sellButtonTransform.GetComponent<UIGamePad>();
                 if (gamepad != null)
                     gamepad.m_zinputKey = "JoyButtonX";
 
-                _sellButton = sellButtonTransform.GetComponent<Button>();
-                if (_sellButton != null)
-                {
-                    _sellButton.onClick.RemoveAllListeners();
-                    _sellButton.onClick.AddListener(OnSellButtonClicked);
-                    _sellButton.interactable = false;
+                    _sellButton = sellButtonTransform.GetComponent<Button>();
+                    if (_sellButton != null)
+                    {
+                        _sellButton.onClick.RemoveAllListeners();
+                        _sellButton.onClick.AddListener(OnSellButtonClicked);
+                        _sellButton.interactable = false;
+                    }
                 }
-            }
 
-            // Extend border
-            Transform buyBorder = gui.m_rootPanel.transform.Find("border (1)");
-            if (buyBorder != null)
-            {
-                RectTransform borderRect = buyBorder.GetComponent<RectTransform>();
-                if (borderRect != null)
-                    borderRect.anchorMax = new Vector2(2f, 1f);
-            }
+                HaldorOverhaul.Log.LogInfo("[UIManager] Sell panel initialized");
 
-            HaldorOverhaul.Log.LogInfo("[UIManager] Sell panel initialized");
-            
-            // Mark as initialized so Trader patch starts working
-            StoreGuiPatches.MarkInitialized();
-            
-            // Force a FillList refresh now that we're initialized
-            // This will populate custom items
-            if (gui != null)
-            {
-                try
+                // Mark as initialized so Trader patch starts working
+                StoreGuiPatches.MarkInitialized();
+
+                // Force a FillList refresh now that we're initialized
+                // This will populate custom items
+                if (gui != null)
                 {
-                    MethodInfo fillListMethod = typeof(StoreGui).GetMethod("FillList", 
-                        BindingFlags.NonPublic | BindingFlags.Instance);
-                    fillListMethod?.Invoke(gui, null);
+                    try
+                    {
+                        MethodInfo fillListMethod = typeof(StoreGui).GetMethod("FillList",
+                            BindingFlags.NonPublic | BindingFlags.Instance);
+                        fillListMethod?.Invoke(gui, null);
+                    }
+                    catch { }
                 }
-                catch { }
-            }
             }
             catch (Exception ex)
             {
@@ -364,7 +384,13 @@ namespace HaldorOverhaul
             if (inv == null) return;
 
             List<ItemDrop.ItemData> allItems = inv.GetAllItems();
-            if (allItems == null || allItems.Count == 0) return;
+            int inventoryHash = CalculateInventoryHash(allItems);
+
+            if (allItems == null || allItems.Count == 0)
+            {
+                _lastInventoryHash = inventoryHash;
+                return;
+            }
 
             string coinName = _currentStore.m_coinPrefab?.m_itemData?.m_shared?.m_name;
 
@@ -415,6 +441,7 @@ namespace HaldorOverhaul
             }
 
             HaldorOverhaul.Log.LogDebug($"[UIManager] Filled sell list with {SellRows.Count} items");
+            _lastInventoryHash = inventoryHash;
         }
 
         private static int CalculateSellPrice(TradeEntry entry, int stackSize)
@@ -530,7 +557,7 @@ namespace HaldorOverhaul
             {
                 DeselectBuySide();
             }
-            
+
             SelectSellItemInternal(index, center);
         }
 
@@ -693,6 +720,47 @@ namespace HaldorOverhaul
             catch { }
         }
 
+        internal static void ResetBuyListScroll(StoreGui gui)
+        {
+            if (gui == null || gui.m_rootPanel == null) return;
+
+            Transform items = gui.m_rootPanel.transform.Find("ItemList/Items");
+            if (items == null) return;
+
+            ScrollRect scroll = items.GetComponent<ScrollRect>();
+            if (scroll == null) return;
+
+            scroll.velocity = Vector2.zero;
+
+            if (scroll.content != null)
+            {
+                Vector2 pos = scroll.content.anchoredPosition;
+                scroll.content.anchoredPosition = new Vector2(pos.x, 0f);
+            }
+
+            scroll.verticalNormalizedPosition = 1f;
+        }
+
+        internal static void RefreshSellListIfInventoryChanged()
+        {
+            if (!IsOpen())
+                return;
+
+            Player player = Player.m_localPlayer;
+            if (player == null) return;
+
+            Inventory inv = ((Humanoid)player).GetInventory();
+            if (inv == null) return;
+
+            List<ItemDrop.ItemData> items = inv.GetAllItems();
+            int hash = CalculateInventoryHash(items);
+
+            if (hash != _lastInventoryHash)
+            {
+                FillSellableList();
+            }
+        }
+
         internal static string Localize(string token)
         {
             if (string.IsNullOrEmpty(token)) return token;
@@ -715,6 +783,31 @@ namespace HaldorOverhaul
                 clean = clean.Substring(1);
 
             return clean.Replace('_', ' ');
+        }
+
+        private static int CalculateInventoryHash(List<ItemDrop.ItemData> items)
+        {
+            if (items == null || items.Count == 0) return 0;
+
+            unchecked
+            {
+                int hash = items.Count;
+                for (int i = 0; i < items.Count; i++)
+                {
+                    ItemDrop.ItemData item = items[i];
+                    if (item == null) continue;
+
+                    hash = (hash * 397) ^ item.m_stack.GetHashCode();
+                    hash = (hash * 397) ^ item.m_quality.GetHashCode();
+
+                    if (item.m_dropPrefab != null)
+                        hash = (hash * 397) ^ item.m_dropPrefab.name.GetHashCode();
+                    else if (item.m_shared != null && item.m_shared.m_name != null)
+                        hash = (hash * 397) ^ item.m_shared.m_name.GetHashCode();
+                }
+
+                return hash;
+            }
         }
     }
 }

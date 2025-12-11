@@ -18,10 +18,10 @@ namespace HaldorOverhaul
 
         // Flag to prevent recursive deselection
         internal static bool SuppressSellDeselect = false;
-        
+
         // Flag to track if we're fully initialized - prevents crashes during world reload
         private static bool _fullyInitialized = false;
-        
+
         /// <summary>
         /// Reset initialization state - called when world changes
         /// </summary>
@@ -29,13 +29,21 @@ namespace HaldorOverhaul
         {
             _fullyInitialized = false;
         }
-        
+
         /// <summary>
         /// Mark as initialized - called after successful panel creation
         /// </summary>
         internal static void MarkInitialized()
         {
             _fullyInitialized = true;
+        }
+
+        /// <summary>
+        /// Check if the UI has completed initialization
+        /// </summary>
+        internal static bool IsInitialized()
+        {
+            return _fullyInitialized;
         }
 
         private static void CacheReflection()
@@ -105,7 +113,7 @@ namespace HaldorOverhaul
                 // Don't modify items until we're fully initialized
                 // This prevents crashes during world reload
                 if (!_fullyInitialized) return;
-                
+
                 if (__instance == null || __result == null) return;
                 if (ObjectDB.instance == null) return;
 
@@ -197,6 +205,7 @@ namespace HaldorOverhaul
             if (UIManager.IsOpen())
             {
                 UIManager.UpdateCoinsDisplay(__instance);
+                UIManager.RefreshSellListIfInventoryChanged();
             }
         }
 
@@ -208,7 +217,7 @@ namespace HaldorOverhaul
             {
                 if (__instance == null) return;
                 if (!_fullyInitialized) return;
-                
+
                 CacheReflection();
 
                 List<GameObject> itemList = GetItemList(__instance);
@@ -227,6 +236,7 @@ namespace HaldorOverhaul
                 if (UIManager.IsOpen())
                 {
                     UIManager.FillSellableList();
+                    UIManager.ResetBuyListScroll(__instance);
                 }
             }
             catch (Exception ex)
