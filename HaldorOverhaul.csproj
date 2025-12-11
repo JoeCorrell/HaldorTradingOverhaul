@@ -3,11 +3,10 @@
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <LangVersion>latest</LangVersion>
-    <RootNamespace>HaldorTradingOverhaul</RootNamespace>
-    <AssemblyName>HaldorTradingOverhaul</AssemblyName>
+    <RootNamespace>HaldorOverhaul</RootNamespace>
+    <AssemblyName>HaldorOverhaul</AssemblyName>
     <Nullable>disable</Nullable>
     <Optimize>true</Optimize>
-    <!-- We have our own AssemblyInfo.cs -->
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
   </PropertyGroup>
 

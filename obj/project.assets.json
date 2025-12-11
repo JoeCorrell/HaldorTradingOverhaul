@@ -420,11 +420,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Administrator\\Downloads\\HaldorTradingOverhaul\\HaldorTradingOverhaul.csproj",
-      "projectName": "HaldorTradingOverhaul",
-      "projectPath": "C:\\Users\\Administrator\\Downloads\\HaldorTradingOverhaul\\HaldorTradingOverhaul.csproj",
+      "projectUniqueName": "C:\\Users\\Administrator\\Downloads\\HaldorOverhaul\\HaldorOverhaul.csproj",
+      "projectName": "HaldorOverhaul",
+      "projectPath": "C:\\Users\\Administrator\\Downloads\\HaldorOverhaul\\HaldorOverhaul.csproj",
       "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Administrator\\Downloads\\HaldorTradingOverhaul\\obj\\",
+      "outputPath": "C:\\Users\\Administrator\\Downloads\\HaldorOverhaul\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\Administrator\\AppData\\Roaming\\NuGet\\NuGet.Config"
