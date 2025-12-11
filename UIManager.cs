@@ -197,7 +197,6 @@ namespace HaldorOverhaul
 
             FillSellableList();
             UpdateCoinsDisplay(gui);
-            ResetBuyListScroll(gui);
         }
 
         /// <summary>
@@ -426,7 +425,11 @@ namespace HaldorOverhaul
                     
                     if (buyList != null && buyList.Count > 0)
                     {
+                        Vector2? scrollPos = GetBuyScrollPosition(gui);
+                        float? scrollNorm = GetBuyScrollNormalized(gui);
                         ApplyBuyCategories(gui, buyList, tradeItems, listRoot);
+                        if (scrollPos.HasValue || scrollNorm.HasValue)
+                            RestoreBuyScroll(gui, scrollPos, scrollNorm);
                     }
                 }
                 catch (Exception ex)
@@ -605,6 +608,8 @@ namespace HaldorOverhaul
         internal static void FillSellableList()
         {
             HaldorOverhaul.Log.LogDebug("[UIManager] FillSellableList start");
+            Vector2? scrollPos = GetSellScrollPosition();
+            float? scrollNorm = GetSellScrollNormalized();
             // CRITICAL: Save selection BEFORE clearing
             int savedSelectionIndex = _selectedSellIndex;
 
@@ -703,6 +708,9 @@ namespace HaldorOverhaul
 
             HaldorOverhaul.Log.LogDebug($"[UIManager] Filled sell list with {SellRows.Count} items");
             _lastInventoryHash = inventoryHash;
+
+            if (scrollPos.HasValue || scrollNorm.HasValue)
+                RestoreSellScroll(scrollPos, scrollNorm);
         }
 
         private static int CalculateSellPrice(TradeEntry entry, int stackSize)
@@ -924,6 +932,7 @@ namespace HaldorOverhaul
             HaldorOverhaul.Log.LogDebug($"[UIManager] ToggleSellCategory: {category} -> {!collapsed}");
 
             RelayoutSellList(false);
+            RestoreSellScroll(GetSellScrollPosition(), GetSellScrollNormalized());
         }
 
         private static void ClearSellList()
@@ -1146,10 +1155,85 @@ namespace HaldorOverhaul
             if (scroll.content != null)
             {
                 Vector2 pos = scroll.content.anchoredPosition;
-                scroll.content.anchoredPosition = new Vector2(pos.x, 0f);
+                scroll.content.anchoredPosition = new Vector2(pos.x, scroll.content.anchoredPosition.y);
             }
 
-            scroll.verticalNormalizedPosition = 1f;
+            // Preserve user scroll; do not force verticalNormalizedPosition
+        }
+
+        internal static Vector2? GetBuyScrollPosition(StoreGui gui)
+        {
+            ScrollRect scroll = GetBuyScrollRect(gui);
+            return scroll != null && scroll.content != null ? scroll.content.anchoredPosition : (Vector2?)null;
+        }
+
+        internal static float? GetBuyScrollNormalized(StoreGui gui)
+        {
+            ScrollRect scroll = GetBuyScrollRect(gui);
+            return scroll != null ? scroll.verticalNormalizedPosition : (float?)null;
+        }
+
+        internal static void RestoreBuyScroll(StoreGui gui, Vector2? anchored, float? normalized)
+        {
+            ScrollRect scroll = GetBuyScrollRect(gui);
+            if (scroll == null) return;
+
+            if (anchored.HasValue && scroll.content != null)
+                scroll.content.anchoredPosition = anchored.Value;
+
+            if (normalized.HasValue)
+                scroll.verticalNormalizedPosition = normalized.Value;
+        }
+
+        private static ScrollRect GetBuyScrollRect(StoreGui gui)
+        {
+            if (gui == null || gui.m_rootPanel == null) return null;
+
+            Transform items = gui.m_rootPanel.transform.Find("ItemList/Items");
+            if (items == null) return null;
+
+            return items.GetComponent<ScrollRect>();
+        }
+
+        private static ScrollRect GetSellScrollRect()
+        {
+            if (_sellListRoot != null)
+            {
+                ScrollRect sr = _sellListRoot.parent?.GetComponent<ScrollRect>();
+                if (sr != null) return sr;
+            }
+
+            if (_sellItemEnsureVisible != null)
+            {
+                ScrollRect sr = _sellItemEnsureVisible.GetComponent<ScrollRect>();
+                if (sr != null) return sr;
+            }
+
+            return null;
+        }
+
+        private static Vector2? GetSellScrollPosition()
+        {
+            ScrollRect scroll = GetSellScrollRect();
+            return scroll != null && scroll.content != null ? scroll.content.anchoredPosition : (Vector2?)null;
+        }
+
+        private static float? GetSellScrollNormalized()
+        {
+            ScrollRect scroll = GetSellScrollRect();
+            return scroll != null ? scroll.verticalNormalizedPosition : (float?)null;
+        }
+
+        private static void RestoreSellScroll(Vector2? anchored, float? normalized)
+        {
+            ScrollRect scroll = GetSellScrollRect();
+            if (scroll == null) return;
+
+            if (anchored.HasValue && scroll.content != null)
+                scroll.content.anchoredPosition = anchored.Value;
+
+            if (normalized.HasValue)
+                scroll.verticalNormalizedPosition = normalized.Value;
         }
 
         internal static void RefreshBuyCategories(StoreGui gui)
@@ -1243,13 +1327,13 @@ namespace HaldorOverhaul
             _hiddenBuyIndices.Clear();
             HaldorOverhaul.Log.LogInfo($"[UIManager] Building buy categories on list root '{listRoot.name}', items={buyList.Count}, spacing={_itemSpacing}");
 
-            int count = buyList.Count;
+            int count = tradeItems != null ? tradeItems.Count : buyList.Count;
             string[] categories = new string[count];
 
             foreach (string bucket in _categoryBuckets)
             {
                 if (!_buyCategoryCollapsed.ContainsKey(bucket))
-                    _buyCategoryCollapsed[bucket] = false; // default expanded so headers are visible with items
+                    _buyCategoryCollapsed[bucket] = true; // default collapsed on open
                 _buyCategoryOrder.Add(bucket);
             }
 
@@ -1322,8 +1406,14 @@ namespace HaldorOverhaul
                     ordered.Add(header);
                 }
 
-                for (int i = 0; i < count; i++)
+                for (int i = 0; i < buyList.Count; i++)
                 {
+                    if (i >= count)
+                    {
+                        buyList[i]?.SetActive(false);
+                        continue;
+                    }
+
                     if (!string.Equals(categories[i], category, StringComparison.OrdinalIgnoreCase)) continue;
 
                     GameObject row = buyList[i];
@@ -1386,6 +1476,14 @@ namespace HaldorOverhaul
 
             EnsureBuySelectionVisible(gui, buyList);
             HaldorOverhaul.Log.LogInfo($"[UIManager] Buy categories built. headers={_buyCategoryHeaders.Count}, rows={buyList.Count}, visualRows={visualIndex}");
+
+            // If the list shrunk (buying items), try to keep scroll position stable
+            ScrollRect scroll = listRoot.parent?.GetComponent<ScrollRect>();
+            if (scroll != null && scroll.content == listRoot)
+            {
+                Vector2 anchored = scroll.content.anchoredPosition;
+                scroll.content.anchoredPosition = anchored;
+            }
 
             try
             {
