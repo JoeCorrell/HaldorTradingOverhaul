@@ -1,0 +1,9 @@
+{
+  "name": "HaldorTradingOverhaul",
+  "version_number": "1.0.0",
+  "website_url": "",
+  "description": "JSON-driven buy and sell overhaul for Haldor. Adds a configurable sell panel alongside the vanilla buy panel, with prices defined in external JSON files.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2200"
+  ]
+}
