@@ -217,15 +217,30 @@ namespace HaldorOverhaul
 
                 // Build new items list FIRST before clearing
                 List<Trader.TradeItem> newItems = new List<Trader.TradeItem>();
+                int skippedByKey = 0;
+                int addedCount = 0;
 
                 foreach (var entry in ConfigLoader.BuyEntries)
                 {
                     if (entry == null || string.IsNullOrEmpty(entry.prefab)) continue;
 
+                    // Debug: Log first 5 items with keys
+                    bool shouldLog = !string.IsNullOrEmpty(entry.requiredGlobalKey) && skippedByKey + addedCount < 5;
+
                     if (!string.IsNullOrEmpty(entry.requiredGlobalKey))
                     {
-                        if (ZoneSystem.instance == null || !ZoneSystem.instance.GetGlobalKey(entry.requiredGlobalKey))
+                        bool hasKey = ZoneSystem.instance != null && ZoneSystem.instance.GetGlobalKey(entry.requiredGlobalKey);
+
+                        if (shouldLog)
+                        {
+                            HaldorOverhaul.Log.LogInfo($"[GetAvailableItems] Item '{entry.prefab}' requires key '{entry.requiredGlobalKey}', hasKey={hasKey}, ZoneSystem={(ZoneSystem.instance != null ? "OK" : "NULL")}");
+                        }
+
+                        if (!hasKey)
+                        {
+                            skippedByKey++;
                             continue;
+                        }
                     }
 
                     GameObject prefabObj = ObjectDB.instance.GetItemPrefab(entry.prefab);
@@ -239,23 +254,24 @@ namespace HaldorOverhaul
                         m_prefab = itemDrop,
                         m_price = entry.price,
                         m_stack = entry.stack,
-                        m_requiredGlobalKey = entry.requiredGlobalKey ?? ""
+                        m_requiredGlobalKey = ""  // Don't preserve key - already filtered above
                     };
 
                     newItems.Add(tradeItem);
+                    addedCount++;
                 }
 
                 // Only replace items if we have something to show
                 // This prevents empty list crash in FillList
                 if (newItems.Count > 0)
                 {
-                    HaldorOverhaul.Log.LogDebug($"[StoreGuiPatches] GetAvailableItems: vanilla={__result.Count}, injected={newItems.Count}, trader={traderName}");
+                    HaldorOverhaul.Log.LogInfo($"[GetAvailableItems] Filtering complete: configTotal={ConfigLoader.BuyEntries.Count}, skippedByKey={skippedByKey}, added={addedCount}, final={newItems.Count}");
                     __result.Clear();
                     __result.AddRange(newItems);
                 }
                 else
                 {
-                    HaldorOverhaul.Log.LogDebug($"[StoreGuiPatches] GetAvailableItems: using vanilla items ({__result.Count}) for trader={traderName}");
+                    HaldorOverhaul.Log.LogWarning($"[GetAvailableItems] No items to add (skippedByKey={skippedByKey}), using vanilla items ({__result.Count}) for trader={traderName}");
                 }
                 // If newItems is empty, leave vanilla items intact
             }
@@ -306,21 +322,8 @@ namespace HaldorOverhaul
             HaldorOverhaul.Log.LogDebug($"[StoreGuiPatches] ManualFillList starting: items={items.Count}, uiElements={itemList.Count}, maxDisplayable={maxDisplayable}");
 
             int playerCoins = GetPlayerCoins(instance);
-            float itemHeight = 0f;
-
-            // Get item height from first element if available
-            if (itemList.Count > 0 && itemList[0] != null)
-            {
-                RectTransform firstRt = itemList[0].transform as RectTransform;
-                if (firstRt != null)
-                {
-                    // Force layout update to ensure rect is valid
-                    UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(firstRt);
-                    itemHeight = firstRt.rect.height;
-                    if (itemHeight <= 0f)
-                        itemHeight = 40f; // Fallback height if rect not initialized
-                }
-            }
+            int shownCount = 0;
+            int hiddenByKeyCount = 0;
 
             // Process only the items we have UI elements for
             for (int i = 0; i < maxDisplayable; i++)
@@ -338,18 +341,38 @@ namespace HaldorOverhaul
                 if (tradeItem == null || uiElement == null)
                     continue;
 
+                // CRITICAL: Check global key requirement (same as vanilla FillList)
+                // Skip items that require a boss key that hasn't been defeated yet
+                if (!string.IsNullOrEmpty(tradeItem.m_requiredGlobalKey))
+                {
+                    bool hasKey = ZoneSystem.instance != null && ZoneSystem.instance.GetGlobalKey(tradeItem.m_requiredGlobalKey);
+                    if (i < 5) // Log first 5 items with keys for debugging
+                    {
+                        HaldorOverhaul.Log.LogInfo($"[StoreGuiPatches] Item {i} requires key '{tradeItem.m_requiredGlobalKey}', hasKey={hasKey}, ZoneSystem={(ZoneSystem.instance != null ? "OK" : "NULL")}");
+                    }
+
+                    if (!hasKey)
+                    {
+                        // Hide this item - it's locked behind a boss that hasn't been defeated
+                        uiElement.SetActive(false);
+                        hiddenByKeyCount++;
+                        continue;
+                    }
+                }
+
+                shownCount++;
+
                 try
                 {
                     // Set the UI element active
                     uiElement.SetActive(true);
 
-                    // Set position in the list (vertical layout)
+                    // Ensure element is parented to listRoot but DON'T set position manually
+                    // The category system will handle positioning in Postfix
                     RectTransform rt = uiElement.transform as RectTransform;
-                    if (rt != null && listRoot != null)
+                    if (rt != null && listRoot != null && rt.parent != listRoot)
                     {
                         rt.SetParent(listRoot, false);
-                        // Vanilla uses a vertical layout with spacing
-                        rt.anchoredPosition = new Vector2(0f, (float)(-i) * itemHeight);
                     }
 
                     // Populate UI element with item data
@@ -376,14 +399,24 @@ namespace HaldorOverhaul
                     if (nameText == null)
                     {
                         // Fallback: search all TextMeshProUGUI components
-                        TMPro.TextMeshProUGUI[] allTexts = uiElement.GetComponentsInChildren<TMPro.TextMeshProUGUI>();
-                        foreach (var txt in allTexts)
+                        try
                         {
-                            if (txt.name == "name" || txt.gameObject.name == "name")
+                            TMPro.TextMeshProUGUI[] allTexts = uiElement.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true);
+                            if (allTexts != null && allTexts.Length > 0)
                             {
-                                nameText = txt;
-                                break;
+                                for (int k = 0; k < allTexts.Length; k++)
+                                {
+                                    if (allTexts[k] != null && (allTexts[k].name == "name" || allTexts[k].gameObject.name == "name"))
+                                    {
+                                        nameText = allTexts[k];
+                                        break;
+                                    }
+                                }
                             }
+                        }
+                        catch (Exception ex2)
+                        {
+                            HaldorOverhaul.Log.LogWarning($"[StoreGuiPatches] ManualFillList item {i}: GetComponentsInChildren<TextMeshProUGUI> failed: {ex2.Message}");
                         }
                     }
 
@@ -400,15 +433,22 @@ namespace HaldorOverhaul
 
                     if (priceText == null)
                     {
-                        TMPro.TextMeshProUGUI[] allTexts = uiElement.GetComponentsInChildren<TMPro.TextMeshProUGUI>();
-                        foreach (var txt in allTexts)
+                        try
                         {
-                            if (txt.name == "price" || txt.gameObject.name == "price")
+                            TMPro.TextMeshProUGUI[] allTexts = uiElement.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true);
+                            if (allTexts != null && allTexts.Length > 0)
                             {
-                                priceText = txt;
-                                break;
+                                for (int k = 0; k < allTexts.Length; k++)
+                                {
+                                    if (allTexts[k] != null && (allTexts[k].name == "price" || allTexts[k].gameObject.name == "price"))
+                                    {
+                                        priceText = allTexts[k];
+                                        break;
+                                    }
+                                }
                             }
                         }
+                        catch { }
                     }
 
                     if (priceText != null)
@@ -426,15 +466,22 @@ namespace HaldorOverhaul
 
                     if (stackText == null)
                     {
-                        TMPro.TextMeshProUGUI[] allTexts = uiElement.GetComponentsInChildren<TMPro.TextMeshProUGUI>();
-                        foreach (var txt in allTexts)
+                        try
                         {
-                            if (txt.name == "stack" || txt.gameObject.name == "stack")
+                            TMPro.TextMeshProUGUI[] allTexts = uiElement.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true);
+                            if (allTexts != null && allTexts.Length > 0)
                             {
-                                stackText = txt;
-                                break;
+                                for (int k = 0; k < allTexts.Length; k++)
+                                {
+                                    if (allTexts[k] != null && (allTexts[k].name == "stack" || allTexts[k].gameObject.name == "stack"))
+                                    {
+                                        stackText = allTexts[k];
+                                        break;
+                                    }
+                                }
                             }
                         }
+                        catch { }
                     }
 
                     if (stackText != null)
@@ -457,15 +504,22 @@ namespace HaldorOverhaul
                     else
                     {
                         // Fallback search
-                        Transform[] allChildren = uiElement.GetComponentsInChildren<Transform>(true);
-                        foreach (var child in allChildren)
+                        try
                         {
-                            if (child.name == "selected" || child.gameObject.name == "selected")
+                            Transform[] allChildren = uiElement.GetComponentsInChildren<Transform>(true);
+                            if (allChildren != null && allChildren.Length > 0)
                             {
-                                child.gameObject.SetActive(false);
-                                break;
+                                for (int k = 0; k < allChildren.Length; k++)
+                                {
+                                    if (allChildren[k] != null && (allChildren[k].name == "selected" || allChildren[k].gameObject.name == "selected"))
+                                    {
+                                        allChildren[k].gameObject.SetActive(false);
+                                        break;
+                                    }
+                                }
                             }
                         }
+                        catch { }
                     }
                 }
                 catch (Exception ex)
@@ -486,14 +540,9 @@ namespace HaldorOverhaul
                 catch { }
             }
 
-            // Update list root height for scrolling - use actual item count for virtual scrolling
-            if (listRoot != null && itemHeight > 0f)
-            {
-                float totalHeight = items.Count * itemHeight; // All items, not just visible
-                listRoot.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, totalHeight);
-            }
+            // DON'T set listRoot height manually - the category system will handle layout in Postfix
 
-            HaldorOverhaul.Log.LogInfo($"[StoreGuiPatches] ManualFillList completed: totalItems={items.Count}, displayed={maxDisplayable}, uiElements={itemList.Count}");
+            HaldorOverhaul.Log.LogInfo($"[StoreGuiPatches] ManualFillList completed: totalItems={items.Count}, shown={shownCount}, hiddenByKey={hiddenByKeyCount}, uiElements={itemList.Count}");
         }
 
         [HarmonyPatch(typeof(StoreGui), "Show")]
@@ -557,6 +606,7 @@ namespace HaldorOverhaul
                     list = new List<GameObject>();
                     if (_itemListField != null)
                         _itemListField.SetValue(__instance, list);
+                    HaldorOverhaul.Log.LogInfo("[StoreGuiPatches] FillList_Prefix: m_itemList was null, initialized empty list");
                 }
                 if (root == null && __instance != null)
                 {
@@ -670,26 +720,16 @@ namespace HaldorOverhaul
 
                 HaldorOverhaul.Log.LogDebug($"[StoreGuiPatches] FillList_Prefix final state: trader={trader?.m_name ?? "NULL"}, items={itemCount}, itemList={finalListCount}, root={finalRoot?.name ?? "NULL"}, initialized={_fullyInitialized}");
 
-                // CRITICAL: Only allow vanilla FillList if ALL conditions are met:
-                // 1. UI pool >= item count
-                // 2. ListRoot is not null
-                // 3. Reflection fields were successfully updated
-                if (finalListCount >= itemCount && finalRoot != null && finalList != null)
-                {
-                    HaldorOverhaul.Log.LogDebug("[StoreGuiPatches] UI pool sufficient, allowing vanilla FillList to run");
-                    return true; // Let vanilla FillList run
-                }
-                else
-                {
-                    HaldorOverhaul.Log.LogWarning($"[StoreGuiPatches] Using manual FillList (items={itemCount}, list={finalListCount}, root={finalRoot != null})");
-                    ManualFillList(__instance, items ?? new List<Trader.TradeItem>(), finalList ?? new List<GameObject>(), finalRoot);
-                    return false; // Skip vanilla FillList
-                }
+                // Use ManualFillList - vanilla resets m_itemList internally despite reflection
+                // Reflection-set values don't persist into vanilla's execution context
+                HaldorOverhaul.Log.LogInfo($"[StoreGuiPatches] Using ManualFillList to avoid vanilla m_itemList reset issue");
+                ManualFillList(__instance, items ?? new List<Trader.TradeItem>(), finalList ?? new List<GameObject>(), finalRoot);
+                return false; // Skip vanilla FillList
             }
             catch (Exception ex)
             {
                 HaldorOverhaul.Log.LogError($"[StoreGuiPatches] FillList_Prefix failed: {ex.Message}\n{ex.StackTrace}");
-                return true; // Fall back to vanilla if our implementation fails
+                return true; // Let vanilla try to run
             }
         }
 
