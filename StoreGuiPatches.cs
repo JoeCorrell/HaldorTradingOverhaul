@@ -12,6 +12,8 @@ namespace HaldorOverhaul
         // Cached reflection
         private static FieldInfo _itemListField;
         private static FieldInfo _traderField;
+        private static FieldInfo _itemsField;
+        private static FieldInfo _listRootField;
         private static MethodInfo _getPlayerCoinsMethod;
         private static MethodInfo _selectItemMethod;
         private static bool _reflectionCached;
@@ -58,6 +60,8 @@ namespace HaldorOverhaul
 
                 _itemListField = storeType.GetField("m_itemList", flags);
                 _traderField = storeType.GetField("m_trader", flags);
+                _itemsField = storeType.GetField("m_items", flags);
+                _listRootField = storeType.GetField("m_listRoot", flags);
                 _getPlayerCoinsMethod = storeType.GetMethod("GetPlayerCoins", flags);
                 _selectItemMethod = storeType.GetMethod("SelectItem", flags, null,
                     new[] { typeof(int), typeof(bool) }, null);
@@ -74,6 +78,27 @@ namespace HaldorOverhaul
         {
             if (_itemListField == null || gui == null) return null;
             try { return (List<GameObject>)_itemListField.GetValue(gui); }
+            catch { return null; }
+        }
+
+        internal static List<Trader.TradeItem> GetTradeItems(StoreGui gui)
+        {
+            if (_itemsField == null || gui == null) return null;
+            try { return (List<Trader.TradeItem>)_itemsField.GetValue(gui); }
+            catch { return null; }
+        }
+
+        internal static Trader GetTrader(StoreGui gui)
+        {
+            if (_traderField == null || gui == null) return null;
+            try { return (Trader)_traderField.GetValue(gui); }
+            catch { return null; }
+        }
+
+        internal static RectTransform GetListRoot(StoreGui gui)
+        {
+            if (_listRootField == null || gui == null) return null;
+            try { return (RectTransform)_listRootField.GetValue(gui); }
             catch { return null; }
         }
 
@@ -110,10 +135,6 @@ namespace HaldorOverhaul
         {
             try
             {
-                // Don't modify items until we're fully initialized
-                // This prevents crashes during world reload
-                if (!_fullyInitialized) return;
-
                 if (__instance == null || __result == null) return;
                 if (ObjectDB.instance == null) return;
 
@@ -160,8 +181,13 @@ namespace HaldorOverhaul
                 // This prevents empty list crash in FillList
                 if (newItems.Count > 0)
                 {
+                    HaldorOverhaul.Log.LogDebug($"[StoreGuiPatches] GetAvailableItems: vanilla={__result.Count}, injected={newItems.Count}, trader={traderName}");
                     __result.Clear();
                     __result.AddRange(newItems);
+                }
+                else
+                {
+                    HaldorOverhaul.Log.LogDebug($"[StoreGuiPatches] GetAvailableItems: using vanilla items ({__result.Count}) for trader={traderName}");
                 }
                 // If newItems is empty, leave vanilla items intact
             }
@@ -183,6 +209,8 @@ namespace HaldorOverhaul
             {
                 if (__instance == null) return;
                 CacheReflection();
+                Trader trader = GetTrader(__instance);
+                HaldorOverhaul.Log.LogDebug($"[StoreGuiPatches] Show_Postfix: storeId={__instance.GetInstanceID()}, trader={trader?.m_name ?? "NULL"}");
                 UIManager.OnStoreOpened(__instance);
             }
             catch (Exception ex)
@@ -204,8 +232,28 @@ namespace HaldorOverhaul
         {
             if (UIManager.IsOpen())
             {
+                HaldorOverhaul.Log.LogDebug("[StoreGuiPatches] Update_Postfix: UI open, refreshing coins/sell list check");
                 UIManager.UpdateCoinsDisplay(__instance);
                 UIManager.RefreshSellListIfInventoryChanged();
+            }
+        }
+
+        [HarmonyPatch(typeof(StoreGui), "FillList")]
+        [HarmonyPrefix]
+        private static void StoreGui_FillList_Prefix(StoreGui __instance)
+        {
+            try
+            {
+                CacheReflection();
+                List<Trader.TradeItem> items = GetTradeItems(__instance);
+                List<GameObject> list = GetItemList(__instance);
+                RectTransform root = GetListRoot(__instance);
+                Trader trader = GetTrader(__instance);
+                HaldorOverhaul.Log.LogDebug($"[StoreGuiPatches] FillList_Prefix: trader={trader?.m_name ?? "NULL"}, items={items?.Count ?? -1}, itemList={list?.Count ?? -1}, root={root?.name ?? "NULL"}, initialized={_fullyInitialized}");
+            }
+            catch (Exception ex)
+            {
+                HaldorOverhaul.Log.LogWarning($"[StoreGuiPatches] FillList_Prefix log failed: {ex.Message}");
             }
         }
 
@@ -216,12 +264,13 @@ namespace HaldorOverhaul
             try
             {
                 if (__instance == null) return;
-                if (!_fullyInitialized) return;
 
                 CacheReflection();
 
                 List<GameObject> itemList = GetItemList(__instance);
                 if (itemList == null) return;
+
+                HaldorOverhaul.Log.LogInfo($"[StoreGuiPatches] FillList_Postfix: itemCount={itemList.Count}, initialized={_fullyInitialized}, isOpen={UIManager.IsOpen()}");
 
                 // Disable tooltips on buy items
                 foreach (GameObject item in itemList)
@@ -232,8 +281,17 @@ namespace HaldorOverhaul
                         UnityEngine.Object.Destroy(tooltip);
                 }
 
+                // Apply buy categories if initialized (doesn't need sell panel to be open)
+                if (_fullyInitialized)
+                {
+                    List<Trader.TradeItem> tradeItems = GetTradeItems(__instance);
+                    RectTransform listRoot = GetListRoot(__instance);
+                    HaldorOverhaul.Log.LogInfo($"[StoreGuiPatches] Calling ApplyBuyCategories: listRoot={listRoot?.name ?? "NULL"}, tradeItems={tradeItems?.Count ?? -1}");
+                    UIManager.ApplyBuyCategories(__instance, itemList, tradeItems, listRoot);
+                }
+
                 // Fill sell list only if panel is ready
-                if (UIManager.IsOpen())
+                if (_fullyInitialized && UIManager.IsOpen())
                 {
                     UIManager.FillSellableList();
                     UIManager.ResetBuyListScroll(__instance);
@@ -243,6 +301,25 @@ namespace HaldorOverhaul
             {
                 HaldorOverhaul.Log.LogError($"[StoreGuiPatches] FillList error: {ex.Message}");
             }
+        }
+
+        [HarmonyPatch(typeof(StoreGui), "FillList")]
+        [HarmonyFinalizer]
+        private static Exception StoreGui_FillList_Finalizer(StoreGui __instance, Exception __exception)
+        {
+            if (__exception != null)
+            {
+                List<Trader.TradeItem> items = GetTradeItems(__instance);
+                List<GameObject> list = GetItemList(__instance);
+                RectTransform root = GetListRoot(__instance);
+                Trader trader = GetTrader(__instance);
+
+                HaldorOverhaul.Log.LogError($"[StoreGuiPatches] FillList exception: trader={trader?.m_name ?? "NULL"}, items={items?.Count ?? -1}, itemList={list?.Count ?? -1}, root={root?.name ?? "NULL"}, message={__exception.Message}");
+                HaldorOverhaul.Log.LogError(__exception.StackTrace);
+                return null; // swallow exception to prevent hard crash while we investigate
+            }
+
+            return null;
         }
 
         [HarmonyPatch(typeof(StoreGui), "GetSelectedItemIndex")]
@@ -257,6 +334,7 @@ namespace HaldorOverhaul
             __result = -1;
             for (int i = 0; i < itemList.Count; i++)
             {
+                if (!UIManager.IsBuyIndexVisible(i, itemList.Count)) continue;
                 if (itemList[i] == null) continue;
                 Transform selected = itemList[i].transform.Find("selected");
                 if (selected != null && selected.gameObject.activeSelf)
@@ -283,7 +361,10 @@ namespace HaldorOverhaul
                 if (itemList.Count == 0)
                     index = -1;
                 else
+                {
                     index = Mathf.Clamp(index, 0, itemList.Count - 1);
+                    index = UIManager.FindNearestVisibleBuyIndex(index, itemList.Count);
+                }
 
                 center = center || index == 0;
 
@@ -310,6 +391,7 @@ namespace HaldorOverhaul
             int buyIndex = -1;
             for (int i = 0; i < buyList.Count; i++)
             {
+                if (!UIManager.IsBuyIndexVisible(i, buyList.Count)) continue;
                 if (buyList[i] == null) continue;
                 Transform selected = buyList[i].transform.Find("selected");
                 if (selected != null && selected.gameObject.activeSelf)
@@ -319,13 +401,16 @@ namespace HaldorOverhaul
                 }
             }
 
+            int nextBuy = UIManager.GetNextVisibleBuyIndex(buyIndex, 1, buyCount);
+            int prevBuy = UIManager.GetNextVisibleBuyIndex(buyIndex, -1, buyCount);
+
             // D-Pad Down
             if (ZInput.GetButtonDown("JoyDPadDown"))
             {
                 if (sellIndex != -1 && sellCount > 0)
                     UIManager.SelectSellItem(Mathf.Min(sellCount - 1, sellIndex + 1), true);
-                else if (buyCount > 0)
-                    InvokeSelectItem(__instance, Mathf.Min(buyCount - 1, Mathf.Max(0, buyIndex) + 1), true);
+                else if (nextBuy != -1)
+                    InvokeSelectItem(__instance, nextBuy, true);
                 return false;
             }
 
@@ -334,8 +419,8 @@ namespace HaldorOverhaul
             {
                 if (sellIndex != -1 && sellCount > 0)
                     UIManager.SelectSellItem(Mathf.Max(0, sellIndex - 1), true);
-                else if (buyCount > 0)
-                    InvokeSelectItem(__instance, Mathf.Max(0, buyIndex - 1), true);
+                else if (prevBuy != -1)
+                    InvokeSelectItem(__instance, prevBuy, true);
                 return false;
             }
 
@@ -344,12 +429,14 @@ namespace HaldorOverhaul
             {
                 if (ZInput.GetButtonDown("JoyLStickDown"))
                 {
-                    InvokeSelectItem(__instance, Mathf.Min(buyCount - 1, Mathf.Max(0, buyIndex) + 1), true);
+                    if (nextBuy != -1)
+                        InvokeSelectItem(__instance, nextBuy, true);
                     return false;
                 }
                 if (ZInput.GetButtonDown("JoyLStickUp"))
                 {
-                    InvokeSelectItem(__instance, Mathf.Max(0, buyIndex - 1), true);
+                    if (prevBuy != -1)
+                        InvokeSelectItem(__instance, prevBuy, true);
                     return false;
                 }
             }
@@ -357,7 +444,9 @@ namespace HaldorOverhaul
             // D-Pad/Right Stick Left - switch to buy list
             if (buyCount > 0 && (ZInput.GetButtonDown("JoyDPadLeft") || ZInput.GetButtonDown("JoyRStickLeft")))
             {
-                InvokeSelectItem(__instance, Mathf.Min(buyCount - 1, Mathf.Max(buyIndex, 0)), true);
+                int target = UIManager.FindNearestVisibleBuyIndex(Mathf.Max(buyIndex, 0), buyCount);
+                if (target != -1)
+                    InvokeSelectItem(__instance, target, true);
                 return false;
             }
 
