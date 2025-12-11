@@ -1,7 +1,3 @@
-C:\Users\Administrator\Downloads\HaldorTradingOverhaul\obj\Debug\net472\HaldorTradingOverhaul.csproj.AssemblyReference.cache
-C:\Users\Administrator\Downloads\HaldorTradingOverhaul\obj\Debug\net472\HaldorTradingOverhaul.GeneratedMSBuildEditorConfig.editorconfig
-C:\Users\Administrator\Downloads\HaldorTradingOverhaul\obj\Debug\net472\HaldorTradingOverhaul.csproj.CoreCompileInputs.cache
-C:\Users\Administrator\Downloads\HaldorTradingOverhaul\obj\Debug\net472\HaldorTradingOverhaul.sourcelink.json
 C:\Users\Administrator\Downloads\HaldorTradingOverhaul\bin\Debug\net472\HaldorTradingOverhaul.dll
 C:\Users\Administrator\Downloads\HaldorTradingOverhaul\bin\Debug\net472\HaldorTradingOverhaul.pdb
 C:\Users\Administrator\Downloads\HaldorTradingOverhaul\bin\Debug\net472\0Harmony.dll
@@ -100,6 +96,10 @@ C:\Users\Administrator\Downloads\HaldorTradingOverhaul\bin\Debug\net472\BepInEx.
 C:\Users\Administrator\Downloads\HaldorTradingOverhaul\bin\Debug\net472\BepInEx.Harmony.xml
 C:\Users\Administrator\Downloads\HaldorTradingOverhaul\bin\Debug\net472\MonoMod.Utils.xml
 C:\Users\Administrator\Downloads\HaldorTradingOverhaul\bin\Debug\net472\MonoMod.RuntimeDetour.xml
+C:\Users\Administrator\Downloads\HaldorTradingOverhaul\obj\Debug\net472\HaldorTradingOverhaul.csproj.AssemblyReference.cache
+C:\Users\Administrator\Downloads\HaldorTradingOverhaul\obj\Debug\net472\HaldorTradingOverhaul.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Administrator\Downloads\HaldorTradingOverhaul\obj\Debug\net472\HaldorTradingOverhaul.csproj.CoreCompileInputs.cache
+C:\Users\Administrator\Downloads\HaldorTradingOverhaul\obj\Debug\net472\HaldorTradingOverhaul.sourcelink.json
 C:\Users\Administrator\Downloads\HaldorTradingOverhaul\obj\Debug\net472\HaldorTr.8213C8E0.Up2Date
 C:\Users\Administrator\Downloads\HaldorTradingOverhaul\obj\Debug\net472\HaldorTradingOverhaul.dll
 C:\Users\Administrator\Downloads\HaldorTradingOverhaul\obj\Debug\net472\HaldorTradingOverhaul.pdb

@@ -250,7 +250,10 @@ namespace HaldorTradingOverhaul
 
             Transform buyCoins = gui.m_rootPanel.transform.Find("coins");
             if (buyCoins != null)
-                buyCoins.localPosition -= new Vector3(0f, PositionDelta, 0f);
+            {
+                // Hide the buy panel coin amount entirely, we only show coins on the sell panel
+                buyCoins.gameObject.SetActive(false);
+            }
 
             //=========================================================================
             // Move UI elements down on sell panel
@@ -677,10 +680,34 @@ namespace HaldorTradingOverhaul
                 return;
             }
 
+            // Ensure we have a valid selected index.
             if (_selectedSellIndex < 0 || _selectedSellIndex >= SellRows.Count)
             {
-                HaldorTradingOverhaul.Log.LogWarning($"[UIManager] SellSelectedItem: invalid index {_selectedSellIndex}");
-                return;
+                // Try to recover by finding a visually selected row.
+                for (int i = 0; i < SellItemList.Count; i++)
+                {
+                    GameObject rowGo = SellItemList[i];
+                    if (rowGo == null) continue;
+
+                    Transform selected = rowGo.transform.Find("selected");
+                    if (selected != null && selected.gameObject.activeSelf)
+                    {
+                        _selectedSellIndex = i;
+                        break;
+                    }
+                }
+
+                // If still invalid but we have at least one row, default to first row
+                if ((_selectedSellIndex < 0 || _selectedSellIndex >= SellRows.Count) && SellRows.Count > 0)
+                {
+                    _selectedSellIndex = 0;
+                }
+
+                if (_selectedSellIndex < 0 || _selectedSellIndex >= SellRows.Count)
+                {
+                    HaldorTradingOverhaul.Log.LogWarning($"[UIManager] SellSelectedItem: invalid index after recovery attempt ({_selectedSellIndex})");
+                    return;
+                }
             }
 
             Player player = Player.m_localPlayer;
@@ -690,6 +717,12 @@ namespace HaldorTradingOverhaul
             if (inv == null) return;
 
             SellRow row = SellRows[_selectedSellIndex];
+            if (row == null)
+            {
+                HaldorTradingOverhaul.Log.LogWarning("[UIManager] SellSelectedItem: row is null");
+                return;
+            }
+
             if (row.Item == null)
             {
                 HaldorTradingOverhaul.Log.LogWarning("[UIManager] SellSelectedItem: row.Item is null");
