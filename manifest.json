@@ -1,5 +1,5 @@
 {
-  "name": "HaldorTradingOverhaul",
+  "name": "HaldorOverhaul",
   "version_number": "1.0.0",
   "website_url": "",
   "description": "JSON-driven buy and sell overhaul for Haldor. Adds a configurable sell panel alongside the vanilla buy panel, with prices defined in external JSON files.",

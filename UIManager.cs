@@ -78,7 +78,18 @@ namespace HaldorOverhaul
 
         internal static bool IsOpen()
         {
-            return _sellPanel != null && _sellPanel.activeInHierarchy;
+            try
+            {
+                // Check for null or destroyed Unity object
+                if (_sellPanel == null) return false;
+                // Unity's implicit bool conversion handles destroyed objects
+                if (!_sellPanel) return false;
+                return _sellPanel.activeInHierarchy;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         internal static int GetSelectedSellIndex()
@@ -93,15 +104,75 @@ namespace HaldorOverhaul
             CacheLocalization();
             _currentStore = gui;
 
+            // Check if panel needs to be recreated
+            bool needsRecreate = false;
+            
+            // Check if _sellPanel is null or destroyed
             if (_sellPanel == null)
             {
+                needsRecreate = true;
+            }
+            else
+            {
+                // Check if the panel was destroyed (Unity destroyed object check)
+                try
+                {
+                    // Accessing .transform on a destroyed object will fail or return null
+                    Transform panelTransform = _sellPanel.transform;
+                    if (panelTransform == null)
+                    {
+                        needsRecreate = true;
+                    }
+                    else
+                    {
+                        // Check if parent matches current store (panel from old session)
+                        Transform parent = panelTransform.parent;
+                        if (parent == null || parent != gui.m_rootPanel.transform)
+                        {
+                            HaldorOverhaul.Log.LogInfo("[UIManager] Detected stale sell panel, recreating...");
+                            needsRecreate = true;
+                        }
+                    }
+                }
+                catch
+                {
+                    // Object was destroyed
+                    needsRecreate = true;
+                }
+            }
+
+            if (needsRecreate)
+            {
+                ResetUIReferences();
                 InitSellPanel(gui);
             }
 
             if (_sellPanel != null)
-                _sellPanel.SetActive(true);
+            {
+                try { _sellPanel.SetActive(true); }
+                catch { }
+            }
 
             FillSellableList();
+        }
+
+        /// <summary>
+        /// Reset all UI references when panel needs to be recreated.
+        /// </summary>
+        private static void ResetUIReferences()
+        {
+            _sellPanel = null;
+            _sellButton = null;
+            _sellListRoot = null;
+            _sellListElementPrefab = null;
+            _sellItemEnsureVisible = null;
+            _playerCoinsText = null;
+            SellItemList.Clear();
+            SellRows.Clear();
+            _selectedSellIndex = -1;
+            
+            // Also reset patch initialization flag
+            StoreGuiPatches.ResetInitialization();
         }
 
         internal static void OnStoreClosed()
@@ -114,7 +185,9 @@ namespace HaldorOverhaul
 
         private static void InitSellPanel(StoreGui gui)
         {
-            if (gui.m_rootPanel == null || gui.m_listElement == null) return;
+            try
+            {
+                if (gui == null || gui.m_rootPanel == null || gui.m_listElement == null) return;
 
             _itemSpacing = gui.m_itemSpacing;
 
@@ -244,6 +317,28 @@ namespace HaldorOverhaul
             }
 
             HaldorOverhaul.Log.LogInfo("[UIManager] Sell panel initialized");
+            
+            // Mark as initialized so Trader patch starts working
+            StoreGuiPatches.MarkInitialized();
+            
+            // Force a FillList refresh now that we're initialized
+            // This will populate custom items
+            if (gui != null)
+            {
+                try
+                {
+                    MethodInfo fillListMethod = typeof(StoreGui).GetMethod("FillList", 
+                        BindingFlags.NonPublic | BindingFlags.Instance);
+                    fillListMethod?.Invoke(gui, null);
+                }
+                catch { }
+            }
+            }
+            catch (Exception ex)
+            {
+                HaldorOverhaul.Log.LogError($"[UIManager] InitSellPanel error: {ex.Message}");
+                ResetUIReferences();
+            }
         }
 
         private static void DestroyChildSafe(Transform parent, string name)

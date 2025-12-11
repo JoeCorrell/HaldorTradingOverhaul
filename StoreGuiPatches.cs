@@ -18,6 +18,25 @@ namespace HaldorOverhaul
 
         // Flag to prevent recursive deselection
         internal static bool SuppressSellDeselect = false;
+        
+        // Flag to track if we're fully initialized - prevents crashes during world reload
+        private static bool _fullyInitialized = false;
+        
+        /// <summary>
+        /// Reset initialization state - called when world changes
+        /// </summary>
+        internal static void ResetInitialization()
+        {
+            _fullyInitialized = false;
+        }
+        
+        /// <summary>
+        /// Mark as initialized - called after successful panel creation
+        /// </summary>
+        internal static void MarkInitialized()
+        {
+            _fullyInitialized = true;
+        }
 
         private static void CacheReflection()
         {
@@ -81,41 +100,66 @@ namespace HaldorOverhaul
         [HarmonyPostfix]
         private static void Trader_GetAvailableItems_Postfix(Trader __instance, List<Trader.TradeItem> __result)
         {
-            if (__instance == null || __result == null) return;
-
-            string traderName = __instance.m_name ?? "";
-            bool isHaldor = traderName.IndexOf("Haldor", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                           traderName.IndexOf("$npc_haldor", StringComparison.OrdinalIgnoreCase) >= 0;
-
-            if (!isHaldor) return;
-
-            __result.Clear();
-
-            foreach (var entry in ConfigLoader.BuyEntries)
+            try
             {
-                if (string.IsNullOrEmpty(entry.prefab)) continue;
+                // Don't modify items until we're fully initialized
+                // This prevents crashes during world reload
+                if (!_fullyInitialized) return;
+                
+                if (__instance == null || __result == null) return;
+                if (ObjectDB.instance == null) return;
 
-                if (!string.IsNullOrEmpty(entry.requiredGlobalKey))
+                string traderName = __instance.m_name ?? "";
+                bool isHaldor = traderName.IndexOf("Haldor", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                               traderName.IndexOf("$npc_haldor", StringComparison.OrdinalIgnoreCase) >= 0;
+
+                if (!isHaldor) return;
+
+                // Don't modify if config is empty - let vanilla items remain
+                if (ConfigLoader.BuyEntries == null || ConfigLoader.BuyEntries.Count == 0) return;
+
+                // Build new items list FIRST before clearing
+                List<Trader.TradeItem> newItems = new List<Trader.TradeItem>();
+
+                foreach (var entry in ConfigLoader.BuyEntries)
                 {
-                    if (ZoneSystem.instance == null || !ZoneSystem.instance.GetGlobalKey(entry.requiredGlobalKey))
-                        continue;
+                    if (entry == null || string.IsNullOrEmpty(entry.prefab)) continue;
+
+                    if (!string.IsNullOrEmpty(entry.requiredGlobalKey))
+                    {
+                        if (ZoneSystem.instance == null || !ZoneSystem.instance.GetGlobalKey(entry.requiredGlobalKey))
+                            continue;
+                    }
+
+                    GameObject prefabObj = ObjectDB.instance.GetItemPrefab(entry.prefab);
+                    if (prefabObj == null) continue;
+
+                    ItemDrop itemDrop = prefabObj.GetComponent<ItemDrop>();
+                    if (itemDrop == null || itemDrop.m_itemData == null) continue;
+
+                    Trader.TradeItem tradeItem = new Trader.TradeItem
+                    {
+                        m_prefab = itemDrop,
+                        m_price = entry.price,
+                        m_stack = entry.stack,
+                        m_requiredGlobalKey = entry.requiredGlobalKey ?? ""
+                    };
+
+                    newItems.Add(tradeItem);
                 }
 
-                GameObject prefabObj = ObjectDB.instance?.GetItemPrefab(entry.prefab);
-                if (prefabObj == null) continue;
-
-                ItemDrop itemDrop = prefabObj.GetComponent<ItemDrop>();
-                if (itemDrop == null || itemDrop.m_itemData == null) continue;
-
-                Trader.TradeItem tradeItem = new Trader.TradeItem
+                // Only replace items if we have something to show
+                // This prevents empty list crash in FillList
+                if (newItems.Count > 0)
                 {
-                    m_prefab = itemDrop,
-                    m_price = entry.price,
-                    m_stack = entry.stack,
-                    m_requiredGlobalKey = entry.requiredGlobalKey ?? ""
-                };
-
-                __result.Add(tradeItem);
+                    __result.Clear();
+                    __result.AddRange(newItems);
+                }
+                // If newItems is empty, leave vanilla items intact
+            }
+            catch (Exception ex)
+            {
+                HaldorOverhaul.Log.LogError($"[StoreGuiPatches] GetAvailableItems error: {ex.Message}");
             }
         }
 
@@ -127,8 +171,16 @@ namespace HaldorOverhaul
         [HarmonyPostfix]
         private static void StoreGui_Show_Postfix(StoreGui __instance)
         {
-            CacheReflection();
-            UIManager.OnStoreOpened(__instance);
+            try
+            {
+                if (__instance == null) return;
+                CacheReflection();
+                UIManager.OnStoreOpened(__instance);
+            }
+            catch (Exception ex)
+            {
+                HaldorOverhaul.Log.LogError($"[StoreGuiPatches] Show error: {ex.Message}");
+            }
         }
 
         [HarmonyPatch(typeof(StoreGui), "Hide")]
@@ -152,24 +204,34 @@ namespace HaldorOverhaul
         [HarmonyPostfix]
         private static void StoreGui_FillList_Postfix(StoreGui __instance)
         {
-            CacheReflection();
-
-            List<GameObject> itemList = GetItemList(__instance);
-            if (itemList == null) return;
-
-            // Disable tooltips on buy items
-            foreach (GameObject item in itemList)
+            try
             {
-                if (item == null) continue;
-                Component tooltip = item.GetComponent("UITooltip");
-                if (tooltip != null)
-                    UnityEngine.Object.Destroy(tooltip);
+                if (__instance == null) return;
+                if (!_fullyInitialized) return;
+                
+                CacheReflection();
+
+                List<GameObject> itemList = GetItemList(__instance);
+                if (itemList == null) return;
+
+                // Disable tooltips on buy items
+                foreach (GameObject item in itemList)
+                {
+                    if (item == null) continue;
+                    Component tooltip = item.GetComponent("UITooltip");
+                    if (tooltip != null)
+                        UnityEngine.Object.Destroy(tooltip);
+                }
+
+                // Fill sell list only if panel is ready
+                if (UIManager.IsOpen())
+                {
+                    UIManager.FillSellableList();
+                }
             }
-
-            // Fill sell list
-            if (UIManager.IsOpen())
+            catch (Exception ex)
             {
-                UIManager.FillSellableList();
+                HaldorOverhaul.Log.LogError($"[StoreGuiPatches] FillList error: {ex.Message}");
             }
         }
 

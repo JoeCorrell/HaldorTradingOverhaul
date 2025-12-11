@@ -99,9 +99,19 @@ namespace HaldorOverhaul
 
     public class TradeEntry
     {
+        // These are the internal field names used by the mod.
+        // The JsonProperty attributes control how they appear in the JSON files.
+
+        [JsonProperty("item_prefab")]
         public string prefab = "";
+
+        [JsonProperty("item_quantity")]
         public int stack = 1;
+
+        [JsonProperty("item_price")]
         public int price = 1;
+
+        [JsonProperty("must_defeated_boss")]
         public string requiredGlobalKey = "";
     }
 }
