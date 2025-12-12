@@ -215,6 +215,16 @@ namespace HaldorOverhaul
                 _sellListElementPrefab = listElementTransform.gameObject;
                 _sellItemEnsureVisible = sellItems.GetComponent<ScrollRectEnsureVisible>();
 
+                // CRITICAL: Fix ScrollRect content reference after cloning
+                // When we Instantiate the panel, the ScrollRect.content still points to the 
+                // ORIGINAL buy panel's ListRoot. We must update it to point to OUR cloned ListRoot.
+                ScrollRect sellScrollRect = sellItems.GetComponent<ScrollRect>();
+                if (sellScrollRect != null && _sellListRoot != null)
+                {
+                    sellScrollRect.content = _sellListRoot;
+                    HaldorOverhaul.Log.LogInfo("[UIManager] Fixed sell ScrollRect.content reference");
+                }
+
                 _sellListElementPrefab.SetActive(false);
 
                 for (int i = _sellListRoot.childCount - 1; i >= 0; i--)

@@ -238,10 +238,17 @@ namespace HaldorOverhaul
             RelayoutSellList(false);
 
             // After rebuilding, scroll to keep the header visible at top
-            ScrollRect scroll = _sellListRoot?.parent?.GetComponent<ScrollRect>();
-            if (scroll != null && _sellHeaderLookup.TryGetValue(category, out GameObject header) && header != null)
+            // Get scroll rect from sell panel the same way buy panel works
+            ScrollRect scroll = _sellPanel?.transform.Find("ItemList/Items")?.GetComponent<ScrollRect>();
+
+            if (scroll != null && scroll.content != null && _sellHeaderLookup.TryGetValue(category, out GameObject header) && header != null)
             {
+                // Force layout rebuild to ensure rect values are current after SetSizeWithCurrentAnchors
+                LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+                
                 int headerIndex = header.transform.GetSiblingIndex();
+
+                // Use scroll.content.rect.height (same as buy panel) for accurate content size
                 float contentHeight = scroll.content.rect.height;
                 float viewportHeight = scroll.viewport != null ? scroll.viewport.rect.height : 300f;
 

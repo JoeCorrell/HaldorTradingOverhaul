@@ -14,6 +14,7 @@ namespace HaldorOverhaul
         private static FieldInfo _traderField;
         private static FieldInfo _itemsField;
         private static FieldInfo _listRootField;
+        private static FieldInfo _selectedItemField;
         private static MethodInfo _getPlayerCoinsMethod;
         private static MethodInfo _selectItemMethod;
         private static MethodInfo _buySelectedItemMethod;
@@ -40,6 +41,7 @@ namespace HaldorOverhaul
                 _traderField = storeType.GetField("m_trader", flags);
                 _itemsField = storeType.GetField("m_items", flags);
                 _listRootField = storeType.GetField("m_listRoot", flags);
+                _selectedItemField = storeType.GetField("m_selectedItem", flags);
                 _getPlayerCoinsMethod = storeType.GetMethod("GetPlayerCoins", flags);
                 _selectItemMethod = storeType.GetMethod("SelectItem", flags, null,
                     new[] { typeof(int), typeof(bool) }, null);
@@ -171,6 +173,19 @@ namespace HaldorOverhaul
                 try { _buySelectedItemMethod.Invoke(gui, null); }
                 catch { }
             }
+        }
+
+        internal static int GetSelectedItemIndex(StoreGui gui)
+        {
+            if (gui == null) return -1;
+            CacheReflection();
+
+            if (_selectedItemField != null)
+            {
+                try { return (int)_selectedItemField.GetValue(gui); }
+                catch { }
+            }
+            return -1;
         }
     }
 }
