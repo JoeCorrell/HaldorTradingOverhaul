@@ -56,6 +56,7 @@ namespace HaldorOverhaul
         private static int _selectedSellIndex = -1;
         private static StoreGui _currentStore;
         private static TMP_Text _gamepadHintText;
+        private static bool _sellInProgress = false;
 
         private enum ActiveTab
         {
@@ -265,6 +266,7 @@ namespace HaldorOverhaul
             _selectedSellIndex = -1;
             _lastInventoryHash = -1;
             _currentStore = null;
+            _sellInProgress = false;
             _focusedBuyHeader = null;
             _focusedSellHeader = null;
             _focusedBuyIndex = -1;
@@ -443,12 +445,12 @@ namespace HaldorOverhaul
 
                 UIGamePad gamepad = sellButtonTransform.GetComponent<UIGamePad>();
                 if (gamepad != null)
-                    gamepad.m_zinputKey = "JoyButtonA";
+                    gamepad.m_zinputKey = ""; // prevent duplicate gamepad invoke; handled manually
 
-                    _sellButton = sellButtonTransform.GetComponent<Button>();
-                    if (_sellButton != null)
-                    {
-                        _sellButton.onClick.RemoveAllListeners();
+                _sellButton = sellButtonTransform.GetComponent<Button>();
+                if (_sellButton != null)
+                {
+                    _sellButton.onClick.RemoveAllListeners();
                         _sellButton.onClick.AddListener(OnSellButtonClicked);
                         _sellButton.interactable = false;
                     }
@@ -638,7 +640,11 @@ namespace HaldorOverhaul
 
                 Transform selected = header.transform.Find("selected");
                 if (selected != null)
-                    selected.gameObject.SetActive(false); // Avoid double highlights; headers never show selected state
+                {
+                    bool match = !string.IsNullOrEmpty(category) &&
+                                 string.Equals(category, kvp.Key, StringComparison.OrdinalIgnoreCase);
+                    selected.gameObject.SetActive(match);
+                }
             }
         }
 
@@ -1184,6 +1190,7 @@ namespace HaldorOverhaul
         {
             if (store == null) return;
             if (SellRows.Count == 0) return;
+            if (_sellInProgress) return;
 
             SetActiveTab(ActiveTab.Sell);
             int index = _selectedSellIndex;
@@ -1233,30 +1240,39 @@ namespace HaldorOverhaul
 
             HaldorOverhaul.Log.LogInfo($"[UIManager] Selling '{itemName}' for {sellPrice} coins");
 
-            bool removed = inv.RemoveItem(row.Item);
-            if (!removed)
+            _sellInProgress = true;
+            try
             {
-                HaldorOverhaul.Log.LogWarning("[UIManager] Failed to remove item");
-                return;
+                bool removed = inv.RemoveItem(row.Item);
+                if (!removed)
+                {
+                    HaldorOverhaul.Log.LogWarning("[UIManager] Failed to remove item");
+                    return;
+                }
+
+                string coinPrefabName = coinPrefab.gameObject.name;
+                inv.AddItem(coinPrefabName, sellPrice, coinPrefab.m_itemData.m_quality,
+                    coinPrefab.m_itemData.m_variant, 0L, "", false);
+
+                if (store.m_sellEffects != null)
+                    store.m_sellEffects.Create(store.transform.position, Quaternion.identity, null, 1f, -1);
+
+                string soldText = Localize("$msg_sold");
+                ((Character)player).Message(MessageHud.MessageType.TopLeft, soldText + " " + itemName, sellPrice, itemIcon);
+
+                HaldorOverhaul.Log.LogInfo($"[UIManager] Successfully sold '{itemName}'");
+
+                // Refresh and restore selection
+                FillSellableList();
+
+                if (SellRows.Count > 0)
+                    SelectSellItemInternal(Mathf.Min(previousIndex, SellRows.Count - 1), false);
+            }
+            finally
+            {
+                _sellInProgress = false;
             }
 
-            string coinPrefabName = coinPrefab.gameObject.name;
-            inv.AddItem(coinPrefabName, sellPrice, coinPrefab.m_itemData.m_quality,
-                coinPrefab.m_itemData.m_variant, 0L, "", false);
-
-            if (store.m_sellEffects != null)
-                store.m_sellEffects.Create(store.transform.position, Quaternion.identity, null, 1f, -1);
-
-            string soldText = Localize("$msg_sold");
-            ((Character)player).Message(MessageHud.MessageType.TopLeft, soldText + " " + itemName, sellPrice, itemIcon);
-
-            HaldorOverhaul.Log.LogInfo($"[UIManager] Successfully sold '{itemName}'");
-
-            // Refresh and restore selection
-            FillSellableList();
-
-            if (SellRows.Count > 0)
-                SelectSellItemInternal(Mathf.Min(previousIndex, SellRows.Count - 1), false);
         }
 
         internal static void UpdateCoinsDisplay(StoreGui gui)
