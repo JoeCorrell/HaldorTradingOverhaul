@@ -1395,6 +1395,16 @@ namespace HaldorOverhaul
             int visualIndex = 0;
             List<GameObject> ordered = new List<GameObject>();
 
+            // CRITICAL FIX: Clear ALL selection highlights first to prevent double-highlight bug
+            // This is needed because cloned UI elements may have "selected" already active
+            for (int clearIdx = 0; clearIdx < buyList.Count; clearIdx++)
+            {
+                if (buyList[clearIdx] == null) continue;
+                Transform selClear = buyList[clearIdx].transform.Find("selected");
+                if (selClear != null)
+                    selClear.gameObject.SetActive(false);
+            }
+
             foreach (string category in _buyCategoryOrder)
             {
                 bool collapsed = _buyCategoryCollapsed.TryGetValue(category, out bool state) && state;

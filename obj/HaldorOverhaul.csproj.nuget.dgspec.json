@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "c:\\Users\\Administrator\\Downloads\\HaldorOverhaul\\HaldorOverhaul.csproj": {}
+    "C:\\Users\\Administrator\\Downloads\\HaldorOverhaul\\HaldorOverhaul.csproj": {}
   },
   "projects": {
-    "c:\\Users\\Administrator\\Downloads\\HaldorOverhaul\\HaldorOverhaul.csproj": {
+    "C:\\Users\\Administrator\\Downloads\\HaldorOverhaul\\HaldorOverhaul.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\Administrator\\Downloads\\HaldorOverhaul\\HaldorOverhaul.csproj",
+        "projectUniqueName": "C:\\Users\\Administrator\\Downloads\\HaldorOverhaul\\HaldorOverhaul.csproj",
         "projectName": "HaldorOverhaul",
-        "projectPath": "c:\\Users\\Administrator\\Downloads\\HaldorOverhaul\\HaldorOverhaul.csproj",
+        "projectPath": "C:\\Users\\Administrator\\Downloads\\HaldorOverhaul\\HaldorOverhaul.csproj",
         "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\Administrator\\Downloads\\HaldorOverhaul\\obj\\",
+        "outputPath": "C:\\Users\\Administrator\\Downloads\\HaldorOverhaul\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Administrator\\AppData\\Roaming\\NuGet\\NuGet.Config"
