@@ -480,6 +480,15 @@ namespace HaldorOverhaul
                     {
                         selected.gameObject.SetActive(false);
                     }
+
+                    // Add click handler for mouse support
+                    UnityEngine.UI.Button button = uiElement.GetComponent<UnityEngine.UI.Button>();
+                    if (button != null)
+                    {
+                        button.onClick.RemoveAllListeners();
+                        int capturedIndex = i;
+                        button.onClick.AddListener(() => InvokeSelectItem(instance, capturedIndex, false));
+                    }
                 }
                 catch (Exception ex)
                 {

@@ -53,10 +53,25 @@ namespace HaldorOverhaul
             "Crafting",
             "Misc"
         };
+        private static readonly Dictionary<string, string[]> _categoryIconPrefabs = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "Weapons", new[] { "SwordBronze", "SwordIron", "AxeBronze", "Bow", "Club" } },
+            { "Armor", new[] { "ArmorBronzeChest", "ArmorIronChest", "HelmetBronze", "ArmorLeatherChest" } },
+            { "Shields", new[] { "ShieldWood", "ShieldBronzeBuckler", "ShieldIronSquare", "ShieldBanded" } },
+            { "Ammo", new[] { "ArrowWood", "ArrowFire", "ArrowFlint", "ArrowBronze" } },
+            { "Consumables", new[] { "MeadHealthMinor", "MeadStaminaMinor", "Honey", "Raspberry" } },
+            { "Materials", new[] { "Wood", "Stone", "Coal", "Bronze", "Iron" } },
+            { "Utility", new[] { "Hammer", "Hoe", "FishingRod", "Torch" } },
+            { "Trophies", new[] { "TrophyBoar", "TrophyDeer", "TrophyNeck", "TrophyGreydwarf" } },
+            { "Crafting", new[] { "Hammer", "SurtlingCore", "GreydwarfEye", "Resin" } },
+            { "Misc", new[] { "Coins", "Ruby", "Amber", "AmberPearl" } }
+        };
+        private static readonly Dictionary<string, Sprite> _categoryIconCache = new Dictionary<string, Sprite>(StringComparer.OrdinalIgnoreCase);
         private static int _selectedSellIndex = -1;
         private static StoreGui _currentStore;
         private static TMP_Text _gamepadHintText;
         private static bool _sellInProgress = false;
+        private static bool _buyInProgress = false;
 
         private enum ActiveTab
         {
@@ -235,6 +250,7 @@ namespace HaldorOverhaul
             _lastInventoryHash = -1;
             _currentStore = null;
             _sellInProgress = false;
+            _buyInProgress = false;
             _focusedBuyHeader = null;
             _focusedSellHeader = null;
             _focusedBuyIndex = -1;
@@ -381,13 +397,21 @@ namespace HaldorOverhaul
                         sellHeader.text = "Sell";
                 }
 
+            // Disable UIGamePad on vanilla buy button to prevent double-buy with controller
+            Transform vanillaBuyButtonTransform = gui.m_rootPanel.transform.Find("BuyButton");
+            if (vanillaBuyButtonTransform != null)
+            {
+                UIGamePad vanillaBuyGamepad = vanillaBuyButtonTransform.GetComponent<UIGamePad>();
+                if (vanillaBuyGamepad != null)
+                    UnityEngine.Object.Destroy(vanillaBuyGamepad);
+            }
+
             Transform sellButtonTransform = _sellPanel.transform.Find("BuyButton");
             if (sellButtonTransform != null)
             {
-                Transform buyButtonTransform = gui.m_rootPanel.transform.Find("BuyButton");
-                if (buyButtonTransform != null)
+                if (vanillaBuyButtonTransform != null)
                 {
-                    sellButtonTransform.localPosition = buyButtonTransform.localPosition;
+                    sellButtonTransform.localPosition = vanillaBuyButtonTransform.localPosition;
                 }
                 else
                 {
@@ -408,10 +432,10 @@ namespace HaldorOverhaul
                 if (_sellButton != null)
                 {
                     _sellButton.onClick.RemoveAllListeners();
-                        _sellButton.onClick.AddListener(OnSellButtonClicked);
-                        _sellButton.interactable = false;
-                    }
+                    _sellButton.onClick.AddListener(OnSellButtonClicked);
+                    _sellButton.interactable = false;
                 }
+            }
 
                 HaldorOverhaul.Log.LogInfo("[UIManager] Sell panel initialized");
 
@@ -520,6 +544,41 @@ namespace HaldorOverhaul
         private static string GetCategoryHeaderLabel(string category, bool collapsed) =>
             (collapsed ? "[+] " : "[-] ") + category;
 
+        private static Sprite GetCategoryIcon(string category)
+        {
+            if (string.IsNullOrEmpty(category)) return null;
+
+            if (_categoryIconCache.TryGetValue(category, out Sprite cached))
+                return cached;
+
+            if (ObjectDB.instance == null) return null;
+
+            if (_categoryIconPrefabs.TryGetValue(category, out string[] prefabNames))
+            {
+                foreach (string prefabName in prefabNames)
+                {
+                    try
+                    {
+                        GameObject prefabObj = ObjectDB.instance.GetItemPrefab(prefabName);
+                        if (prefabObj == null) continue;
+
+                        ItemDrop itemDrop = prefabObj.GetComponent<ItemDrop>();
+                        if (itemDrop?.m_itemData == null) continue;
+
+                        Sprite icon = itemDrop.m_itemData.GetIcon();
+                        if (icon != null)
+                        {
+                            _categoryIconCache[category] = icon;
+                            return icon;
+                        }
+                    }
+                    catch { }
+                }
+            }
+
+            return null;
+        }
+
         private static GameObject CreateCategoryHeader(GameObject prefab, Transform parent, string category,
             bool collapsed, bool isSell)
         {
@@ -531,7 +590,23 @@ namespace HaldorOverhaul
 
             Transform iconTransform = header.transform.Find("icon");
             if (iconTransform != null)
-                iconTransform.gameObject.SetActive(false);
+            {
+                Sprite categoryIcon = GetCategoryIcon(category);
+                if (categoryIcon != null)
+                {
+                    iconTransform.gameObject.SetActive(true);
+                    Image iconImage = iconTransform.GetComponent<Image>();
+                    if (iconImage != null)
+                    {
+                        iconImage.sprite = categoryIcon;
+                        iconImage.color = Color.white;
+                    }
+                }
+                else
+                {
+                    iconTransform.gameObject.SetActive(false);
+                }
+            }
 
             Transform coinTransform = header.transform.Find("coin_bkg");
             if (coinTransform != null)
@@ -1578,6 +1653,8 @@ namespace HaldorOverhaul
                 return;
             }
 
+            if (_buyInProgress) return;
+
             MarkHeaderSelected(_sellHeaderLookup, null);
             _selectedSellIndex = -1;
             _focusedSellHeader = null;
@@ -1586,11 +1663,19 @@ namespace HaldorOverhaul
             if (selected < 0)
                 return;
 
-            _focusedBuyIndex = selected;
-            MarkHeaderSelected(_buyHeaderLookup, null);
-            StoreGuiPatches.InvokeSelectItem(gui, selected, false);
-            StoreGuiPatches.InvokeBuySelectedItem(gui);
-            NormalizeBuySelection(StoreGuiPatches.GetItemList(gui), selected);
+            _buyInProgress = true;
+            try
+            {
+                _focusedBuyIndex = selected;
+                MarkHeaderSelected(_buyHeaderLookup, null);
+                StoreGuiPatches.InvokeSelectItem(gui, selected, false);
+                StoreGuiPatches.InvokeBuySelectedItem(gui);
+                NormalizeBuySelection(StoreGuiPatches.GetItemList(gui), selected);
+            }
+            finally
+            {
+                _buyInProgress = false;
+            }
         }
 
         internal static void RefreshBuyCategories(StoreGui gui)
