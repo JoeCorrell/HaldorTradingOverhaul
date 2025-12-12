@@ -950,13 +950,23 @@ namespace HaldorOverhaul
 
             UIManager.EnsureTabFocus(__instance, buyList);
 
-            if (ZInput.GetButtonDown("JoyLB"))
+            bool lb = ZInput.GetButtonDown("JoyLB") ||
+                      ZInput.GetButtonDown("JoyLBumper") ||
+                      ZInput.GetButtonDown("JoyButtonLB") ||
+                      ZInput.GetButtonDown("JoyL1");
+
+            bool rb = ZInput.GetButtonDown("JoyRB") ||
+                      ZInput.GetButtonDown("JoyRBumper") ||
+                      ZInput.GetButtonDown("JoyButtonRB") ||
+                      ZInput.GetButtonDown("JoyR1");
+
+            if (lb)
             {
                 UIManager.SwitchToBuyTab(__instance, buyList, true);
                 return false;
             }
 
-            if (ZInput.GetButtonDown("JoyRB"))
+            if (rb)
             {
                 UIManager.SwitchToSellTab(true);
                 return false;
@@ -964,6 +974,8 @@ namespace HaldorOverhaul
 
             bool moveDown = ZInput.GetButtonDown("JoyLStickDown") || ZInput.GetButtonDown("JoyDPadDown");
             bool moveUp = ZInput.GetButtonDown("JoyLStickUp") || ZInput.GetButtonDown("JoyDPadUp");
+            bool moveLeft = ZInput.GetButtonDown("JoyDPadLeft") || ZInput.GetButtonDown("JoyRStickLeft");
+            bool moveRight = ZInput.GetButtonDown("JoyDPadRight") || ZInput.GetButtonDown("JoyRStickRight");
 
             if (moveDown)
             {
@@ -974,6 +986,18 @@ namespace HaldorOverhaul
             if (moveUp)
             {
                 UIManager.MoveActiveFocus(__instance, buyList, -1);
+                return false;
+            }
+
+            if (moveLeft)
+            {
+                UIManager.SwitchToBuyTab(__instance, buyList, true);
+                return false;
+            }
+
+            if (moveRight)
+            {
+                UIManager.SwitchToSellTab(true);
                 return false;
             }
 

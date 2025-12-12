@@ -638,11 +638,7 @@ namespace HaldorOverhaul
 
                 Transform selected = header.transform.Find("selected");
                 if (selected != null)
-                {
-                    bool match = !string.IsNullOrEmpty(category) &&
-                                 string.Equals(category, kvp.Key, StringComparison.OrdinalIgnoreCase);
-                    selected.gameObject.SetActive(match);
-                }
+                    selected.gameObject.SetActive(false); // Avoid double highlights; headers never show selected state
             }
         }
 
@@ -1125,6 +1121,8 @@ namespace HaldorOverhaul
         internal static void DeselectSellSide()
         {
             _selectedSellIndex = -1;
+            _focusedSellHeader = null;
+            MarkHeaderSelected(_sellHeaderLookup, null);
 
             for (int i = 0; i < SellItemList.Count; i++)
             {
@@ -1570,6 +1568,7 @@ namespace HaldorOverhaul
 
         internal static void SwitchToBuyTab(StoreGui gui, List<GameObject> buyList, bool centerOnSelect)
         {
+            DeselectSellSide();
             SetActiveTab(ActiveTab.Buy);
             EnsureBuyTabFocus(gui, buyList);
 
@@ -1581,6 +1580,7 @@ namespace HaldorOverhaul
 
         internal static void SwitchToSellTab(bool centerOnSelect)
         {
+            DeselectBuySide();
             SetActiveTab(ActiveTab.Sell);
             EnsureSellTabFocus();
 
@@ -1595,7 +1595,13 @@ namespace HaldorOverhaul
             if (_activeTab == ActiveTab.Sell)
                 EnsureSellTabFocus();
             else
+            {
+                // Clear stray sell selection highlight while focusing buy tab
+                MarkHeaderSelected(_sellHeaderLookup, null);
+                _focusedSellHeader = null;
+                _selectedSellIndex = -1;
                 EnsureBuyTabFocus(gui, buyList);
+            }
         }
 
         private static void EnsureBuyTabFocus(StoreGui gui, List<GameObject> buyList)
@@ -1674,6 +1680,11 @@ namespace HaldorOverhaul
                 return;
             }
 
+            // Always clear sell-side highlight when acting on buy tab
+            MarkHeaderSelected(_sellHeaderLookup, null);
+            _selectedSellIndex = -1;
+            _focusedSellHeader = null;
+
             string buyCategory = _focusedBuyHeader;
             if (string.IsNullOrEmpty(buyCategory))
             {
@@ -1693,6 +1704,10 @@ namespace HaldorOverhaul
                     SellSelectedItem(gui);
                 return;
             }
+
+            MarkHeaderSelected(_sellHeaderLookup, null);
+            _selectedSellIndex = -1;
+            _focusedSellHeader = null;
 
             int selected = _focusedBuyIndex >= 0 ? _focusedBuyIndex : FindSelectedBuyIndex(StoreGuiPatches.GetItemList(gui));
             if (selected < 0)
