@@ -404,6 +404,12 @@ namespace HaldorOverhaul
                 UIGamePad vanillaBuyGamepad = vanillaBuyButtonTransform.GetComponent<UIGamePad>();
                 if (vanillaBuyGamepad != null)
                     UnityEngine.Object.Destroy(vanillaBuyGamepad);
+
+                // Set Buy button text explicitly
+                Transform buyTextTransform = vanillaBuyButtonTransform.Find("Text");
+                TMP_Text buyButtonLabel = buyTextTransform?.GetComponent<TMP_Text>();
+                if (buyButtonLabel != null)
+                    buyButtonLabel.text = "Buy";
             }
 
             Transform sellButtonTransform = _sellPanel.transform.Find("BuyButton");
