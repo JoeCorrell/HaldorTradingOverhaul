@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(dotnet build:*)"
+      "Bash(dotnet build:*)",
+      "Bash(del \"ui_manager\\BuyCategories.cs\")",
+      "Bash(git mv:*)"
     ]
   }
 }

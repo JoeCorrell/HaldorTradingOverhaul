@@ -299,20 +299,25 @@ namespace HaldorOverhaul
             float listHeight = Mathf.Max(_itemListBaseSize, contentHeight);
             _sellListRoot.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, listHeight);
 
-            if (_selectedSellIndex >= 0 && !IsSellIndexVisible(_selectedSellIndex))
+            // Skip selection manipulation if a header is focused (user just toggled a category)
+            if (!string.IsNullOrEmpty(_focusedSellHeader))
             {
-                int nextIndex = FindNearestVisibleSellIndex(_selectedSellIndex);
-                SelectSellItemInternal(nextIndex, false);
-            }
-
-            if (_selectedSellIndex >= 0)
-            {
-                _focusedSellHeader = null;
-                MarkHeaderSelected(_sellHeaderLookup, null);
-            }
-            else if (!string.IsNullOrEmpty(_focusedSellHeader))
-            {
+                // Header is focused - just ensure header stays selected
                 MarkHeaderSelected(_sellHeaderLookup, _focusedSellHeader);
+            }
+            else
+            {
+                // Normal case - handle item selection
+                if (_selectedSellIndex >= 0 && !IsSellIndexVisible(_selectedSellIndex))
+                {
+                    int nextIndex = FindNearestVisibleSellIndex(_selectedSellIndex);
+                    SelectSellItemInternal(nextIndex, false);
+                }
+
+                if (_selectedSellIndex >= 0)
+                {
+                    MarkHeaderSelected(_sellHeaderLookup, null);
+                }
             }
         }
 
