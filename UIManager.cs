@@ -664,6 +664,23 @@ namespace HaldorOverhaul
             }
         }
 
+        private static void NormalizeBuySelection(List<GameObject> buyList, int targetIndex = -1)
+        {
+            if (buyList == null) return;
+
+            if (targetIndex < 0)
+                targetIndex = FindSelectedBuyIndex(buyList);
+
+            for (int i = 0; i < buyList.Count; i++)
+            {
+                GameObject row = buyList[i];
+                if (row == null) continue;
+                Transform selected = row.transform.Find("selected");
+                if (selected != null)
+                    selected.gameObject.SetActive(i == targetIndex);
+            }
+        }
+
         private static Transform FindChildRecursive(Transform root, string name)
         {
             if (root == null || string.IsNullOrEmpty(name)) return null;
@@ -1543,6 +1560,7 @@ namespace HaldorOverhaul
                 _focusedBuyIndex = entry.Index;
                 MarkHeaderSelected(_buyHeaderLookup, null);
                 StoreGuiPatches.InvokeSelectItem(gui, entry.Index, center);
+                NormalizeBuySelection(StoreGuiPatches.GetItemList(gui), entry.Index);
             }
         }
 
@@ -1573,7 +1591,10 @@ namespace HaldorOverhaul
             EnsureBuyTabFocus(gui, buyList);
 
             if (_focusedBuyIndex >= 0)
+            {
                 StoreGuiPatches.InvokeSelectItem(gui, _focusedBuyIndex, centerOnSelect);
+                NormalizeBuySelection(buyList, _focusedBuyIndex);
+            }
             else if (!string.IsNullOrEmpty(_focusedBuyHeader))
                 MarkHeaderSelected(_buyHeaderLookup, _focusedBuyHeader);
         }
@@ -1717,6 +1738,7 @@ namespace HaldorOverhaul
             MarkHeaderSelected(_buyHeaderLookup, null);
             StoreGuiPatches.InvokeSelectItem(gui, selected, false);
             StoreGuiPatches.InvokeBuySelectedItem(gui);
+            NormalizeBuySelection(StoreGuiPatches.GetItemList(gui), selected);
         }
 
         internal static void RefreshBuyCategories(StoreGui gui)
@@ -1971,6 +1993,7 @@ namespace HaldorOverhaul
             listRoot.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, listHeight);
 
             EnsureBuySelectionVisible(gui, buyList);
+            NormalizeBuySelection(buyList, _focusedBuyIndex);
             HaldorOverhaul.Log.LogInfo($"[UIManager] Buy categories built. headers={_buyCategoryHeaders.Count}, rows={buyList.Count}, visualRows={visualIndex}");
 
             // If the list shrunk (buying items), try to keep scroll position stable
@@ -1980,6 +2003,8 @@ namespace HaldorOverhaul
                 Vector2 anchored = scroll.content.anchoredPosition;
                 scroll.content.anchoredPosition = anchored;
             }
+
+            NormalizeBuySelection(buyList, FindSelectedBuyIndex(buyList));
 
             try
             {
