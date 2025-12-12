@@ -162,6 +162,63 @@ namespace HaldorOverhaul
                 scroll.verticalNormalizedPosition = normalized.Value;
         }
 
+        // Ensure a category header is visible - scroll to show it at the top
+        internal static void EnsureBuyHeaderVisible(StoreGui gui, string category)
+        {
+            if (gui == null || string.IsNullOrEmpty(category)) return;
+            if (!_buyHeaderLookup.TryGetValue(category, out GameObject header) || header == null) return;
+
+            RectTransform headerRect = header.transform as RectTransform;
+            if (headerRect == null) return;
+
+            ScrollRect scroll = GetBuyScrollRect(gui);
+            if (scroll == null || scroll.content == null) return;
+
+            // Get the header's sibling index to calculate its position in the list
+            int siblingIndex = header.transform.GetSiblingIndex();
+
+            // Scroll position = sibling index * item spacing (items are laid out top to bottom)
+            float targetScrollY = siblingIndex * _itemSpacing;
+
+            // Clamp to valid range
+            if (scroll.viewport != null)
+            {
+                float maxScroll = Mathf.Max(0f, scroll.content.rect.height - scroll.viewport.rect.height);
+                targetScrollY = Mathf.Clamp(targetScrollY, 0f, maxScroll);
+            }
+
+            scroll.content.anchoredPosition = new Vector2(scroll.content.anchoredPosition.x, targetScrollY);
+            scroll.velocity = Vector2.zero;
+        }
+
+        internal static void EnsureSellHeaderVisible(string category)
+        {
+            if (string.IsNullOrEmpty(category)) return;
+            if (!_sellHeaderLookup.TryGetValue(category, out GameObject header) || header == null) return;
+
+            RectTransform headerRect = header.transform as RectTransform;
+            if (headerRect == null) return;
+
+            ScrollRect scroll = GetSellScrollRect();
+            if (scroll == null || scroll.content == null) return;
+
+            // Get the header's sibling index to calculate its position in the list
+            int siblingIndex = header.transform.GetSiblingIndex();
+
+            // Scroll position = sibling index * item spacing
+            float targetScrollY = siblingIndex * _itemSpacing;
+
+            // Clamp to valid range
+            if (scroll.viewport != null)
+            {
+                float maxScroll = Mathf.Max(0f, scroll.content.rect.height - scroll.viewport.rect.height);
+                targetScrollY = Mathf.Clamp(targetScrollY, 0f, maxScroll);
+            }
+
+            scroll.content.anchoredPosition = new Vector2(scroll.content.anchoredPosition.x, targetScrollY);
+            scroll.velocity = Vector2.zero;
+        }
+
         // Gamepad hints
         internal static void UpdateGamepadHints(StoreGui gui)
         {

@@ -228,11 +228,8 @@ namespace HaldorOverhaul
         {
             if (string.IsNullOrEmpty(category)) return;
 
-            bool collapsed = _sellCategoryCollapsed.TryGetValue(category, out bool state) && state;
-            _sellCategoryCollapsed[category] = !collapsed;
-
-            Vector2? scrollPos = GetSellScrollPosition();
-            float? scrollNorm = GetSellScrollNormalized();
+            bool wasCollapsed = _sellCategoryCollapsed.TryGetValue(category, out bool state) && state;
+            _sellCategoryCollapsed[category] = !wasCollapsed;
 
             SetActiveTab(ActiveTab.Sell);
             _selectedSellIndex = -1;
@@ -240,19 +237,37 @@ namespace HaldorOverhaul
             MarkHeaderSelected(_sellHeaderLookup, category);
             RelayoutSellList(false);
 
-            if (scrollPos.HasValue || scrollNorm.HasValue)
-                RestoreSellScroll(scrollPos, scrollNorm);
+            // After rebuilding, scroll to keep the header visible at top
+            ScrollRect scroll = _sellListRoot?.parent?.GetComponent<ScrollRect>();
+            if (scroll != null && _sellHeaderLookup.TryGetValue(category, out GameObject header) && header != null)
+            {
+                int headerIndex = header.transform.GetSiblingIndex();
+                float contentHeight = scroll.content.rect.height;
+                float viewportHeight = scroll.viewport != null ? scroll.viewport.rect.height : 300f;
+
+                if (contentHeight > viewportHeight)
+                {
+                    float headerY = headerIndex * _itemSpacing;
+                    float scrollableHeight = contentHeight - viewportHeight;
+                    float normalizedPos = 1f - (headerY / scrollableHeight);
+                    normalizedPos = Mathf.Clamp01(normalizedPos);
+
+                    scroll.verticalNormalizedPosition = normalizedPos;
+                }
+                scroll.velocity = Vector2.zero;
+            }
         }
 
         private static void ToggleBuyCategory(string category)
         {
             if (string.IsNullOrEmpty(category) || _currentStore == null) return;
 
-            bool collapsed = _buyCategoryCollapsed.TryGetValue(category, out bool state) && state;
-            _buyCategoryCollapsed[category] = !collapsed;
+            bool wasCollapsed = _buyCategoryCollapsed.TryGetValue(category, out bool state) && state;
+            _buyCategoryCollapsed[category] = !wasCollapsed;
 
-            Vector2? scrollPos = GetBuyScrollPosition(_currentStore);
-            float? scrollNorm = GetBuyScrollNormalized(_currentStore);
+            // Save the current scroll normalized position BEFORE rebuilding
+            ScrollRect scroll = _currentStore.m_rootPanel?.transform.Find("ItemList/Items")?.GetComponent<ScrollRect>();
+            float? savedNormalized = scroll?.verticalNormalizedPosition;
 
             SetActiveTab(ActiveTab.Buy);
             _focusedBuyHeader = category;
@@ -265,8 +280,27 @@ namespace HaldorOverhaul
             ClearBuyItemSelection(buyList);
             ApplyBuyCategories(_currentStore, buyList, tradeItems);
 
-            if (scrollPos.HasValue || scrollNorm.HasValue)
-                RestoreBuyScroll(_currentStore, scrollPos, scrollNorm);
+            // After rebuilding, scroll to keep the header visible at top
+            if (scroll != null && _buyHeaderLookup.TryGetValue(category, out GameObject header) && header != null)
+            {
+                // Get header's position in the list (sibling index)
+                int headerIndex = header.transform.GetSiblingIndex();
+                float contentHeight = scroll.content.rect.height;
+                float viewportHeight = scroll.viewport != null ? scroll.viewport.rect.height : 300f;
+
+                if (contentHeight > viewportHeight)
+                {
+                    // Calculate normalized position to show header at top
+                    // normalized 1 = top of content, 0 = bottom of content
+                    float headerY = headerIndex * _itemSpacing;
+                    float scrollableHeight = contentHeight - viewportHeight;
+                    float normalizedPos = 1f - (headerY / scrollableHeight);
+                    normalizedPos = Mathf.Clamp01(normalizedPos);
+
+                    scroll.verticalNormalizedPosition = normalizedPos;
+                }
+                scroll.velocity = Vector2.zero;
+            }
         }
 
         #endregion
