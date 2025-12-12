@@ -39,6 +39,7 @@ namespace HaldorOverhaul
         private static readonly Dictionary<string, GameObject> _buyHeaderLookup = new Dictionary<string, GameObject>(StringComparer.OrdinalIgnoreCase);
         private static readonly Dictionary<string, bool> _buyCategoryCollapsed = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         private static readonly HashSet<int> _hiddenBuyIndices = new HashSet<int>();
+        private static readonly List<string> _buyIndexCategories = new List<string>();
         private static readonly string[] _categoryBuckets = new[]
         {
             "Weapons",
@@ -54,6 +55,18 @@ namespace HaldorOverhaul
         };
         private static int _selectedSellIndex = -1;
         private static StoreGui _currentStore;
+        private static TMP_Text _gamepadHintText;
+
+        private enum ActiveTab
+        {
+            Buy,
+            Sell
+        }
+
+        private static ActiveTab _activeTab = ActiveTab.Buy;
+        private static string _focusedBuyHeader;
+        private static int _focusedBuyIndex = -1;
+        private static string _focusedSellHeader;
 
         // Localization cache
         private static MethodInfo _localizeMethod;
@@ -74,6 +87,13 @@ namespace HaldorOverhaul
             public ItemDrop.ItemData Item;
             public int Price;
             public string Category;
+        }
+
+        private sealed class NavigationEntry
+        {
+            public string Category;
+            public int Index;
+            public bool IsHeader;
         }
 
         private static void CacheLocalization()
@@ -106,6 +126,18 @@ namespace HaldorOverhaul
                 }
             }
             catch { }
+        }
+
+        private static bool UsingGamepad()
+        {
+            try { return ZInput.IsGamepadActive(); }
+            catch { return false; }
+        }
+
+        private static void SetActiveTab(ActiveTab tab)
+        {
+            _activeTab = tab;
+            UpdateGamepadHints(_currentStore);
         }
 
         internal static bool IsOpen()
@@ -145,6 +177,11 @@ namespace HaldorOverhaul
             if (gui == null || Player.m_localPlayer == null) return;
 
             CacheLocalization();
+            SetActiveTab(ActiveTab.Buy);
+            _focusedBuyHeader = null;
+            _focusedSellHeader = null;
+            _focusedBuyIndex = -1;
+
             bool needsRecreate = !StoreGuiPatches.IsInitialized();
             HaldorOverhaul.Log.LogDebug($"[UIManager] OnStoreOpened: needsRecreate={needsRecreate}, existingPanel={_sellPanel != null}, storeId={gui?.GetInstanceID() ?? -1}");
 
@@ -197,6 +234,7 @@ namespace HaldorOverhaul
 
             FillSellableList();
             UpdateCoinsDisplay(gui);
+            UpdateGamepadHints(gui);
         }
 
         /// <summary>
@@ -223,9 +261,18 @@ namespace HaldorOverhaul
             _sellCategoryCollapsed.Clear();
             _buyCategoryCollapsed.Clear();
             _hiddenBuyIndices.Clear();
+            _buyIndexCategories.Clear();
             _selectedSellIndex = -1;
             _lastInventoryHash = -1;
             _currentStore = null;
+            _focusedBuyHeader = null;
+            _focusedSellHeader = null;
+            _focusedBuyIndex = -1;
+            _activeTab = ActiveTab.Buy;
+
+            if (_gamepadHintText != null)
+                UnityEngine.Object.Destroy(_gamepadHintText.gameObject);
+            _gamepadHintText = null;
 
             // Also reset patch initialization flag
             StoreGuiPatches.ResetInitialization();
@@ -396,7 +443,7 @@ namespace HaldorOverhaul
 
                 UIGamePad gamepad = sellButtonTransform.GetComponent<UIGamePad>();
                 if (gamepad != null)
-                    gamepad.m_zinputKey = "JoyButtonX";
+                    gamepad.m_zinputKey = "JoyButtonA";
 
                     _sellButton = sellButtonTransform.GetComponent<Button>();
                     if (_sellButton != null)
@@ -580,11 +627,45 @@ namespace HaldorOverhaul
             rect.anchoredPosition = new Vector2(offset, visualIndex * -_itemSpacing - offset);
         }
 
+        private static void MarkHeaderSelected(Dictionary<string, GameObject> lookup, string category)
+        {
+            if (lookup == null) return;
+
+            foreach (KeyValuePair<string, GameObject> kvp in lookup)
+            {
+                GameObject header = kvp.Value;
+                if (header == null) continue;
+
+                Transform selected = header.transform.Find("selected");
+                if (selected != null)
+                {
+                    bool match = !string.IsNullOrEmpty(category) &&
+                                 string.Equals(category, kvp.Key, StringComparison.OrdinalIgnoreCase);
+                    selected.gameObject.SetActive(match);
+                }
+            }
+        }
+
         private static void DestroyChildSafe(Transform parent, string name)
         {
             Transform child = parent.Find(name);
             if (child != null)
                 UnityEngine.Object.Destroy(child.gameObject);
+        }
+
+        private static void ClearBuyItemSelection(List<GameObject> buyList = null)
+        {
+            buyList ??= _currentStore != null ? StoreGuiPatches.GetItemList(_currentStore) : null;
+            if (buyList == null) return;
+
+            for (int i = 0; i < buyList.Count; i++)
+            {
+                GameObject row = buyList[i];
+                if (row == null) continue;
+                Transform selected = row.transform.Find("selected");
+                if (selected != null)
+                    selected.gameObject.SetActive(false);
+            }
         }
 
         private static Transform FindChildRecursive(Transform root, string name)
@@ -921,6 +1002,16 @@ namespace HaldorOverhaul
                 int nextIndex = FindNearestVisibleSellIndex(_selectedSellIndex);
                 SelectSellItemInternal(nextIndex, false);
             }
+
+            if (_selectedSellIndex >= 0)
+            {
+                _focusedSellHeader = null;
+                MarkHeaderSelected(_sellHeaderLookup, null);
+            }
+            else if (!string.IsNullOrEmpty(_focusedSellHeader))
+            {
+                MarkHeaderSelected(_sellHeaderLookup, _focusedSellHeader);
+            }
         }
 
         private static void ToggleSellCategory(string category)
@@ -931,6 +1022,9 @@ namespace HaldorOverhaul
             _sellCategoryCollapsed[category] = !collapsed;
             HaldorOverhaul.Log.LogDebug($"[UIManager] ToggleSellCategory: {category} -> {!collapsed}");
 
+            SetActiveTab(ActiveTab.Sell);
+            _focusedSellHeader = category;
+            MarkHeaderSelected(_sellHeaderLookup, category);
             RelayoutSellList(false);
             RestoreSellScroll(GetSellScrollPosition(), GetSellScrollNormalized());
         }
@@ -949,6 +1043,8 @@ namespace HaldorOverhaul
             _sellCategoryOrder.Clear();
             // Keep collapse state so user choice persists while UI is open
             _selectedSellIndex = -1;
+            _focusedSellHeader = null;
+            MarkHeaderSelected(_sellHeaderLookup, null);
 
             if (_sellButton != null)
                 _sellButton.interactable = false;
@@ -991,6 +1087,12 @@ namespace HaldorOverhaul
 
             center = center || index == 0;
             _selectedSellIndex = index;
+            if (index >= 0)
+            {
+                _focusedSellHeader = null;
+                MarkHeaderSelected(_sellHeaderLookup, null);
+                SetActiveTab(ActiveTab.Sell);
+            }
 
             // Update visuals
             for (int i = 0; i < SellItemList.Count; i++)
@@ -1041,7 +1143,20 @@ namespace HaldorOverhaul
         internal static void DeselectBuySide()
         {
             if (_currentStore == null) return;
+            _focusedBuyHeader = null;
+            _focusedBuyIndex = -1;
+            MarkHeaderSelected(_buyHeaderLookup, null);
+            ClearBuyItemSelection();
             StoreGuiPatches.InvokeSelectItem(_currentStore, -1, false);
+        }
+
+        internal static void OnBuyItemSelected(int index)
+        {
+            _focusedBuyHeader = null;
+            _focusedBuyIndex = index;
+            MarkHeaderSelected(_buyHeaderLookup, null);
+            if (index >= 0)
+                SetActiveTab(ActiveTab.Buy);
         }
 
         private static void OnSellButtonClicked()
@@ -1055,6 +1170,7 @@ namespace HaldorOverhaul
             if (store == null) return;
             if (SellRows.Count == 0) return;
 
+            SetActiveTab(ActiveTab.Sell);
             int index = _selectedSellIndex;
 
             // Fallback: scan for visual selection
@@ -1236,6 +1352,358 @@ namespace HaldorOverhaul
                 scroll.verticalNormalizedPosition = normalized.Value;
         }
 
+        internal static void UpdateGamepadHints(StoreGui gui)
+        {
+            if (gui == null)
+                return;
+
+            if (!UsingGamepad())
+            {
+                if (_gamepadHintText != null)
+                    _gamepadHintText.gameObject.SetActive(false);
+                return;
+            }
+
+            EnsureGamepadHint(gui);
+            if (_gamepadHintText == null)
+                return;
+
+            _gamepadHintText.gameObject.SetActive(true);
+            string action = _activeTab == ActiveTab.Sell ? "A: Sell" : "A: Buy";
+            _gamepadHintText.text = $"LB: Buy tab  RB: Sell tab  LS/D-Pad: Navigate  X: Toggle category  {action}";
+        }
+
+        private static void EnsureGamepadHint(StoreGui gui)
+        {
+            if (_gamepadHintText != null || gui == null || gui.m_rootPanel == null)
+                return;
+
+            TMP_Text template = gui.m_rootPanel.transform.Find("topic")?.GetComponent<TMP_Text>();
+            if (template == null && _sellPanel != null)
+                template = _sellPanel.transform.Find("topic")?.GetComponent<TMP_Text>();
+
+            if (template == null)
+                return;
+
+            _gamepadHintText = UnityEngine.Object.Instantiate(template, gui.m_rootPanel.transform);
+            _gamepadHintText.name = "GamepadHints";
+            _gamepadHintText.text = "";
+
+            RectTransform rt = _gamepadHintText.rectTransform;
+            rt.anchorMin = new Vector2(0.5f, 0f);
+            rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.anchoredPosition = new Vector2(0f, -30f);
+            _gamepadHintText.alignment = TextAlignmentOptions.Center;
+            _gamepadHintText.fontSize = Mathf.Max(14f, template.fontSize - 2f);
+        }
+
+        private static string GetBuyCategoryForIndex(int index)
+        {
+            if (index < 0) return null;
+            if (_buyIndexCategories != null && index < _buyIndexCategories.Count)
+                return _buyIndexCategories[index];
+            return null;
+        }
+
+        private static List<NavigationEntry> BuildBuyNavigation(List<GameObject> buyList)
+        {
+            List<NavigationEntry> entries = new List<NavigationEntry>();
+            if (buyList == null || buyList.Count == 0) return entries;
+
+            foreach (string category in _buyCategoryOrder)
+            {
+                if (_buyHeaderLookup.TryGetValue(category, out GameObject header) && header != null)
+                {
+                    entries.Add(new NavigationEntry { Category = category, Index = -1, IsHeader = true });
+                }
+
+                bool collapsed = _buyCategoryCollapsed.TryGetValue(category, out bool state) && state;
+                if (collapsed) continue;
+
+                for (int i = 0; i < buyList.Count; i++)
+                {
+                    if (!IsBuyIndexVisible(i, buyList.Count)) continue;
+                    string itemCategory = GetBuyCategoryForIndex(i);
+                    if (!string.Equals(itemCategory, category, StringComparison.OrdinalIgnoreCase)) continue;
+
+                    entries.Add(new NavigationEntry { Category = category, Index = i, IsHeader = false });
+                }
+            }
+
+            return entries;
+        }
+
+        private static List<NavigationEntry> BuildSellNavigation()
+        {
+            List<NavigationEntry> entries = new List<NavigationEntry>();
+
+            foreach (string category in _sellCategoryOrder)
+            {
+                if (_sellHeaderLookup.TryGetValue(category, out GameObject header) && header != null)
+                {
+                    entries.Add(new NavigationEntry { Category = category, Index = -1, IsHeader = true });
+                }
+
+                bool collapsed = _sellCategoryCollapsed.TryGetValue(category, out bool state) && state;
+                for (int i = 0; i < SellRows.Count; i++)
+                {
+                    SellRow row = SellRows[i];
+                    if (row == null) continue;
+                    if (!string.Equals(row.Category, category, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (collapsed) continue;
+
+                    entries.Add(new NavigationEntry { Category = category, Index = i, IsHeader = false });
+                }
+            }
+
+            return entries;
+        }
+
+        private static int FindCurrentBuyNavigationIndex(List<NavigationEntry> entries, List<GameObject> buyList)
+        {
+            if (entries == null || entries.Count == 0) return -1;
+
+            if (!string.IsNullOrEmpty(_focusedBuyHeader))
+            {
+                for (int i = 0; i < entries.Count; i++)
+                {
+                    NavigationEntry entry = entries[i];
+                    if (entry.IsHeader && string.Equals(entry.Category, _focusedBuyHeader, StringComparison.OrdinalIgnoreCase))
+                        return i;
+                }
+            }
+
+            if (_focusedBuyIndex >= 0)
+            {
+                for (int i = 0; i < entries.Count; i++)
+                {
+                    NavigationEntry entry = entries[i];
+                    if (!entry.IsHeader && entry.Index == _focusedBuyIndex)
+                        return i;
+                }
+            }
+
+            int selected = FindSelectedBuyIndex(buyList);
+            if (selected >= 0)
+            {
+                _focusedBuyIndex = selected;
+                for (int i = 0; i < entries.Count; i++)
+                {
+                    NavigationEntry entry = entries[i];
+                    if (!entry.IsHeader && entry.Index == selected)
+                        return i;
+                }
+            }
+
+            return -1;
+        }
+
+        private static int FindCurrentSellNavigationIndex(List<NavigationEntry> entries)
+        {
+            if (entries == null || entries.Count == 0) return -1;
+
+            if (!string.IsNullOrEmpty(_focusedSellHeader))
+            {
+                for (int i = 0; i < entries.Count; i++)
+                {
+                    NavigationEntry entry = entries[i];
+                    if (entry.IsHeader && string.Equals(entry.Category, _focusedSellHeader, StringComparison.OrdinalIgnoreCase))
+                        return i;
+                }
+            }
+
+            if (_selectedSellIndex >= 0)
+            {
+                for (int i = 0; i < entries.Count; i++)
+                {
+                    NavigationEntry entry = entries[i];
+                    if (!entry.IsHeader && entry.Index == _selectedSellIndex)
+                        return i;
+                }
+            }
+
+            return -1;
+        }
+
+        private static void FocusBuyEntry(StoreGui gui, NavigationEntry entry, bool center)
+        {
+            if (entry == null || gui == null) return;
+
+            SetActiveTab(ActiveTab.Buy);
+
+            if (entry.IsHeader)
+            {
+                _focusedBuyHeader = entry.Category;
+                _focusedBuyIndex = -1;
+                MarkHeaderSelected(_buyHeaderLookup, entry.Category);
+                ClearBuyItemSelection(StoreGuiPatches.GetItemList(gui));
+            }
+            else
+            {
+                _focusedBuyHeader = null;
+                _focusedBuyIndex = entry.Index;
+                MarkHeaderSelected(_buyHeaderLookup, null);
+                StoreGuiPatches.InvokeSelectItem(gui, entry.Index, center);
+            }
+        }
+
+        private static void FocusSellEntry(NavigationEntry entry, bool center)
+        {
+            if (entry == null) return;
+
+            SetActiveTab(ActiveTab.Sell);
+
+            if (entry.IsHeader)
+            {
+                _focusedSellHeader = entry.Category;
+                MarkHeaderSelected(_sellHeaderLookup, entry.Category);
+                SelectSellItemInternal(-1, center);
+            }
+            else
+            {
+                _focusedSellHeader = null;
+                MarkHeaderSelected(_sellHeaderLookup, null);
+                SelectSellItem(entry.Index, center);
+            }
+        }
+
+        internal static void SwitchToBuyTab(StoreGui gui, List<GameObject> buyList, bool centerOnSelect)
+        {
+            SetActiveTab(ActiveTab.Buy);
+            EnsureBuyTabFocus(gui, buyList);
+
+            if (_focusedBuyIndex >= 0)
+                StoreGuiPatches.InvokeSelectItem(gui, _focusedBuyIndex, centerOnSelect);
+            else if (!string.IsNullOrEmpty(_focusedBuyHeader))
+                MarkHeaderSelected(_buyHeaderLookup, _focusedBuyHeader);
+        }
+
+        internal static void SwitchToSellTab(bool centerOnSelect)
+        {
+            SetActiveTab(ActiveTab.Sell);
+            EnsureSellTabFocus();
+
+            if (_selectedSellIndex >= 0)
+                SelectSellItemInternal(_selectedSellIndex, centerOnSelect);
+            else if (!string.IsNullOrEmpty(_focusedSellHeader))
+                MarkHeaderSelected(_sellHeaderLookup, _focusedSellHeader);
+        }
+
+        internal static void EnsureTabFocus(StoreGui gui, List<GameObject> buyList)
+        {
+            if (_activeTab == ActiveTab.Sell)
+                EnsureSellTabFocus();
+            else
+                EnsureBuyTabFocus(gui, buyList);
+        }
+
+        private static void EnsureBuyTabFocus(StoreGui gui, List<GameObject> buyList)
+        {
+            List<NavigationEntry> entries = BuildBuyNavigation(buyList);
+            if (entries.Count == 0) return;
+
+            int currentIndex = FindCurrentBuyNavigationIndex(entries, buyList);
+            if (currentIndex >= 0)
+            {
+                FocusBuyEntry(gui, entries[currentIndex], false);
+                return;
+            }
+
+            FocusBuyEntry(gui, entries[0], false);
+        }
+
+        private static void EnsureSellTabFocus()
+        {
+            List<NavigationEntry> entries = BuildSellNavigation();
+            if (entries.Count == 0) return;
+
+            int currentIndex = FindCurrentSellNavigationIndex(entries);
+            if (currentIndex >= 0)
+            {
+                FocusSellEntry(entries[currentIndex], false);
+                return;
+            }
+
+            FocusSellEntry(entries[0], false);
+        }
+
+        internal static void MoveActiveFocus(StoreGui gui, List<GameObject> buyList, int direction)
+        {
+            if (direction == 0) return;
+
+            List<NavigationEntry> entries = _activeTab == ActiveTab.Sell
+                ? BuildSellNavigation()
+                : BuildBuyNavigation(buyList);
+
+            if (entries.Count == 0) return;
+
+            int currentIndex = _activeTab == ActiveTab.Sell
+                ? FindCurrentSellNavigationIndex(entries)
+                : FindCurrentBuyNavigationIndex(entries, buyList);
+
+            int targetIndex = currentIndex;
+            if (currentIndex < 0)
+            {
+                targetIndex = direction > 0 ? 0 : entries.Count - 1;
+            }
+            else
+            {
+                targetIndex = Mathf.Clamp(currentIndex + direction, 0, entries.Count - 1);
+                if (targetIndex == currentIndex)
+                    return;
+            }
+
+            NavigationEntry target = entries[targetIndex];
+            if (_activeTab == ActiveTab.Sell)
+                FocusSellEntry(target, true);
+            else
+                FocusBuyEntry(gui, target, true);
+        }
+
+        internal static void ToggleFocusedCategory(StoreGui gui, List<GameObject> buyList)
+        {
+            if (_activeTab == ActiveTab.Sell)
+            {
+                string category = _focusedSellHeader;
+                if (string.IsNullOrEmpty(category) && _selectedSellIndex >= 0 && _selectedSellIndex < SellRows.Count)
+                    category = SellRows[_selectedSellIndex]?.Category;
+
+                if (!string.IsNullOrEmpty(category))
+                    ToggleSellCategory(category);
+                return;
+            }
+
+            string buyCategory = _focusedBuyHeader;
+            if (string.IsNullOrEmpty(buyCategory))
+            {
+                int index = _focusedBuyIndex >= 0 ? _focusedBuyIndex : FindSelectedBuyIndex(buyList);
+                buyCategory = GetBuyCategoryForIndex(index);
+            }
+
+            if (!string.IsNullOrEmpty(buyCategory))
+                ToggleBuyCategory(buyCategory);
+        }
+
+        internal static void ActivateFocused(StoreGui gui)
+        {
+            if (_activeTab == ActiveTab.Sell)
+            {
+                if (_selectedSellIndex >= 0)
+                    SellSelectedItem(gui);
+                return;
+            }
+
+            int selected = _focusedBuyIndex >= 0 ? _focusedBuyIndex : FindSelectedBuyIndex(StoreGuiPatches.GetItemList(gui));
+            if (selected < 0)
+                return;
+
+            _focusedBuyIndex = selected;
+            MarkHeaderSelected(_buyHeaderLookup, null);
+            StoreGuiPatches.InvokeSelectItem(gui, selected, false);
+            StoreGuiPatches.InvokeBuySelectedItem(gui);
+        }
+
         internal static void RefreshBuyCategories(StoreGui gui)
         {
             if (gui == null) return;
@@ -1348,6 +1816,9 @@ namespace HaldorOverhaul
                 if (!_buyCategoryCollapsed.ContainsKey(category))
                     _buyCategoryCollapsed[category] = false;
             }
+
+            _buyIndexCategories.Clear();
+            _buyIndexCategories.AddRange(categories);
 
             float listWidth = listRoot.rect.width;
             GameObject prefab = gui.m_listElement != null ? gui.m_listElement : buyList[0];
@@ -1535,13 +2006,30 @@ namespace HaldorOverhaul
         {
             if (gui == null || buyList == null) return;
 
+            if (!string.IsNullOrEmpty(_focusedBuyHeader))
+            {
+                MarkHeaderSelected(_buyHeaderLookup, _focusedBuyHeader);
+                ClearBuyItemSelection(buyList);
+                return;
+            }
+
             int selected = FindSelectedBuyIndex(buyList);
             int fallbackIndex = FindNearestVisibleBuyIndex(selected >= 0 ? selected : 0, buyList.Count);
 
-            if (selected >= 0 && IsBuyIndexVisible(selected, buyList.Count))
+            if (_focusedBuyIndex >= 0 && IsBuyIndexVisible(_focusedBuyIndex, buyList.Count))
+            {
+                StoreGuiPatches.InvokeSelectItem(gui, _focusedBuyIndex, false);
                 return;
+            }
+
+            if (selected >= 0 && IsBuyIndexVisible(selected, buyList.Count))
+            {
+                _focusedBuyIndex = selected;
+                return;
+            }
 
             StoreGuiPatches.InvokeSelectItem(gui, fallbackIndex, false);
+            _focusedBuyIndex = fallbackIndex;
         }
 
         internal static bool IsBuyIndexVisible(int index, int totalCount)
@@ -1598,10 +2086,15 @@ namespace HaldorOverhaul
             bool collapsed = _buyCategoryCollapsed.TryGetValue(category, out bool state) && state;
             _buyCategoryCollapsed[category] = !collapsed;
             HaldorOverhaul.Log.LogDebug($"[UIManager] ToggleBuyCategory: {category} -> {!collapsed}");
+            SetActiveTab(ActiveTab.Buy);
+            _focusedBuyHeader = category;
+            _focusedBuyIndex = -1;
 
             List<GameObject> buyList = StoreGuiPatches.GetItemList(_currentStore);
             List<Trader.TradeItem> tradeItems = StoreGuiPatches.GetTradeItems(_currentStore);
 
+            MarkHeaderSelected(_buyHeaderLookup, category);
+            ClearBuyItemSelection(buyList);
             ApplyBuyCategories(_currentStore, buyList, tradeItems);
         }
 

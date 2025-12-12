@@ -17,6 +17,7 @@ namespace HaldorOverhaul
         private static FieldInfo _listRootField;
         private static MethodInfo _getPlayerCoinsMethod;
         private static MethodInfo _selectItemMethod;
+        private static MethodInfo _buySelectedItemMethod;
         private static bool _reflectionCached;
 
         // Flag to prevent recursive deselection
@@ -66,6 +67,7 @@ namespace HaldorOverhaul
                 _getPlayerCoinsMethod = storeType.GetMethod("GetPlayerCoins", flags);
                 _selectItemMethod = storeType.GetMethod("SelectItem", flags, null,
                     new[] { typeof(int), typeof(bool) }, null);
+                _buySelectedItemMethod = storeType.GetMethod("BuySelectedItem", flags);
 
                 // Fallbacks in case field names change between game versions
                 if (_itemsField == null)
@@ -74,6 +76,8 @@ namespace HaldorOverhaul
                     _itemListField = FindFieldByType(storeType, typeof(List<GameObject>), flags);
                 if (_listRootField == null)
                     _listRootField = FindFieldByType(storeType, typeof(RectTransform), flags);
+                if (_buySelectedItemMethod == null)
+                    _buySelectedItemMethod = storeType.GetMethods(flags).FirstOrDefault(m => m.Name.IndexOf("BuySelected", StringComparison.OrdinalIgnoreCase) >= 0 && m.GetParameters().Length == 0);
 
                 HaldorOverhaul.Log.LogInfo("[StoreGuiPatches] Reflection cached successfully");
             }
@@ -190,6 +194,21 @@ namespace HaldorOverhaul
             finally
             {
                 SuppressSellDeselect = false;
+            }
+        }
+
+        internal static void InvokeBuySelectedItem(StoreGui gui)
+        {
+            if (gui == null) return;
+            CacheReflection();
+
+            if (_buySelectedItemMethod != null)
+            {
+                try { _buySelectedItemMethod.Invoke(gui, null); }
+                catch (Exception ex)
+                {
+                    HaldorOverhaul.Log.LogWarning($"[StoreGuiPatches] InvokeBuySelectedItem failed: {ex.Message}");
+                }
             }
         }
 
@@ -603,6 +622,7 @@ namespace HaldorOverhaul
                 HaldorOverhaul.Log.LogDebug("[StoreGuiPatches] Update_Postfix: UI open, refreshing coins/sell list check");
                 UIManager.UpdateCoinsDisplay(__instance);
                 UIManager.RefreshSellListIfInventoryChanged();
+                UIManager.UpdateGamepadHints(__instance);
             }
         }
 
@@ -915,6 +935,8 @@ namespace HaldorOverhaul
                     UIManager.DeselectSellSide();
                 }
             }
+
+            UIManager.OnBuyItemSelected(index);
         }
 
         [HarmonyPatch(typeof(StoreGui), "UpdateRecipeGamepadInput")]
@@ -926,92 +948,45 @@ namespace HaldorOverhaul
             List<GameObject> buyList = GetItemList(__instance);
             if (buyList == null) return true;
 
-            int sellIndex = UIManager.GetSelectedSellIndex();
-            int buyCount = buyList.Count;
-            int sellCount = UIManager.SellItemList.Count;
+            UIManager.EnsureTabFocus(__instance, buyList);
 
-            int buyIndex = -1;
-            for (int i = 0; i < buyList.Count; i++)
+            if (ZInput.GetButtonDown("JoyLB"))
             {
-                if (!UIManager.IsBuyIndexVisible(i, buyList.Count)) continue;
-                if (buyList[i] == null) continue;
-                Transform selected = buyList[i].transform.Find("selected");
-                if (selected != null && selected.gameObject.activeSelf)
-                {
-                    buyIndex = i;
-                    break;
-                }
-            }
-
-            int nextBuy = UIManager.GetNextVisibleBuyIndex(buyIndex, 1, buyCount);
-            int prevBuy = UIManager.GetNextVisibleBuyIndex(buyIndex, -1, buyCount);
-
-            // D-Pad Down
-            if (ZInput.GetButtonDown("JoyDPadDown"))
-            {
-                if (sellIndex != -1 && sellCount > 0)
-                    UIManager.SelectSellItem(Mathf.Min(sellCount - 1, sellIndex + 1), true);
-                else if (nextBuy != -1)
-                    InvokeSelectItem(__instance, nextBuy, true);
+                UIManager.SwitchToBuyTab(__instance, buyList, true);
                 return false;
             }
 
-            // D-Pad Up
-            if (ZInput.GetButtonDown("JoyDPadUp"))
+            if (ZInput.GetButtonDown("JoyRB"))
             {
-                if (sellIndex != -1 && sellCount > 0)
-                    UIManager.SelectSellItem(Mathf.Max(0, sellIndex - 1), true);
-                else if (prevBuy != -1)
-                    InvokeSelectItem(__instance, prevBuy, true);
+                UIManager.SwitchToSellTab(true);
                 return false;
             }
 
-            // Left Stick
-            if (buyCount > 0)
-            {
-                if (ZInput.GetButtonDown("JoyLStickDown"))
-                {
-                    if (nextBuy != -1)
-                        InvokeSelectItem(__instance, nextBuy, true);
-                    return false;
-                }
-                if (ZInput.GetButtonDown("JoyLStickUp"))
-                {
-                    if (prevBuy != -1)
-                        InvokeSelectItem(__instance, prevBuy, true);
-                    return false;
-                }
-            }
+            bool moveDown = ZInput.GetButtonDown("JoyLStickDown") || ZInput.GetButtonDown("JoyDPadDown");
+            bool moveUp = ZInput.GetButtonDown("JoyLStickUp") || ZInput.GetButtonDown("JoyDPadUp");
 
-            // D-Pad/Right Stick Left - switch to buy list
-            if (buyCount > 0 && (ZInput.GetButtonDown("JoyDPadLeft") || ZInput.GetButtonDown("JoyRStickLeft")))
+            if (moveDown)
             {
-                int target = UIManager.FindNearestVisibleBuyIndex(Mathf.Max(buyIndex, 0), buyCount);
-                if (target != -1)
-                    InvokeSelectItem(__instance, target, true);
+                UIManager.MoveActiveFocus(__instance, buyList, 1);
                 return false;
             }
 
-            // D-Pad/Right Stick Right - switch to sell list
-            if (sellCount > 0 && (ZInput.GetButtonDown("JoyDPadRight") || ZInput.GetButtonDown("JoyRStickRight")))
+            if (moveUp)
             {
-                UIManager.SelectSellItem(Mathf.Min(sellCount - 1, Mathf.Max(sellIndex, 0)), true);
+                UIManager.MoveActiveFocus(__instance, buyList, -1);
                 return false;
             }
 
-            // Right Stick
-            if (sellCount > 0)
+            if (ZInput.GetButtonDown("JoyButtonX"))
             {
-                if (ZInput.GetButtonDown("JoyRStickDown"))
-                {
-                    UIManager.SelectSellItem(Mathf.Min(sellCount - 1, Mathf.Max(0, sellIndex) + 1), true);
-                    return false;
-                }
-                if (ZInput.GetButtonDown("JoyRStickUp"))
-                {
-                    UIManager.SelectSellItem(Mathf.Max(0, sellIndex - 1), true);
-                    return false;
-                }
+                UIManager.ToggleFocusedCategory(__instance, buyList);
+                return false;
+            }
+
+            if (ZInput.GetButtonDown("JoyButtonA"))
+            {
+                UIManager.ActivateFocused(__instance);
+                return false;
             }
 
             return false;
