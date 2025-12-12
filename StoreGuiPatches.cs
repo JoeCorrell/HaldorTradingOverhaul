@@ -10,7 +10,6 @@ namespace HaldorOverhaul
     [HarmonyPatch]
     public static class StoreGuiPatches
     {
-        // Cached reflection
         private static FieldInfo _itemListField;
         private static FieldInfo _traderField;
         private static FieldInfo _itemsField;
@@ -20,35 +19,12 @@ namespace HaldorOverhaul
         private static MethodInfo _buySelectedItemMethod;
         private static bool _reflectionCached;
 
-        // Flag to prevent recursive deselection
         internal static bool SuppressSellDeselect = false;
-
-        // Flag to track if we're fully initialized - prevents crashes during world reload
         private static bool _fullyInitialized = false;
 
-        /// <summary>
-        /// Reset initialization state - called when world changes
-        /// </summary>
-        internal static void ResetInitialization()
-        {
-            _fullyInitialized = false;
-        }
-
-        /// <summary>
-        /// Mark as initialized - called after successful panel creation
-        /// </summary>
-        internal static void MarkInitialized()
-        {
-            _fullyInitialized = true;
-        }
-
-        /// <summary>
-        /// Check if the UI has completed initialization
-        /// </summary>
-        internal static bool IsInitialized()
-        {
-            return _fullyInitialized;
-        }
+        internal static void ResetInitialization() => _fullyInitialized = false;
+        internal static void MarkInitialized() => _fullyInitialized = true;
+        internal static bool IsInitialized() => _fullyInitialized;
 
         private static void CacheReflection()
         {
@@ -89,20 +65,14 @@ namespace HaldorOverhaul
 
         private static FieldInfo FindFieldByType(Type type, Type targetType, BindingFlags flags)
         {
-            try
-            {
-                return type.GetFields(flags).FirstOrDefault(f => targetType.IsAssignableFrom(f.FieldType));
-            }
-            catch
-            {
-                return null;
-            }
+            try { return type.GetFields(flags).FirstOrDefault(f => targetType.IsAssignableFrom(f.FieldType)); }
+            catch { return null; }
         }
 
         internal static List<GameObject> GetItemList(StoreGui gui)
         {
             if (_itemListField == null || gui == null) return null;
-            try { return (List<GameObject>)_itemListField.GetValue(gui); }
+            try { return _itemListField.GetValue(gui) as List<GameObject>; }
             catch { return null; }
         }
 
@@ -112,10 +82,9 @@ namespace HaldorOverhaul
             CacheReflection();
 
             List<Trader.TradeItem> items = null;
-
             if (_itemsField != null)
             {
-                try { items = (List<Trader.TradeItem>)_itemsField.GetValue(gui); }
+                try { items = _itemsField.GetValue(gui) as List<Trader.TradeItem>; }
                 catch { }
             }
 
@@ -127,24 +96,22 @@ namespace HaldorOverhaul
                     try
                     {
                         List<Trader.TradeItem> fallback = trader.GetAvailableItems();
-                        if (fallback != null && fallback.Count > 0)
+                        if (fallback?.Count > 0)
                         {
                             items = fallback;
-                            if (_itemsField != null)
-                                _itemsField.SetValue(gui, fallback);
+                            _itemsField?.SetValue(gui, fallback);
                         }
                     }
                     catch { }
                 }
             }
-
             return items;
         }
 
         internal static Trader GetTrader(StoreGui gui)
         {
             if (_traderField == null || gui == null) return null;
-            try { return (Trader)_traderField.GetValue(gui); }
+            try { return _traderField.GetValue(gui) as Trader; }
             catch { return null; }
         }
 
@@ -156,21 +123,19 @@ namespace HaldorOverhaul
             RectTransform root = null;
             if (_listRootField != null)
             {
-                try { root = (RectTransform)_listRootField.GetValue(gui); }
+                try { root = _listRootField.GetValue(gui) as RectTransform; }
                 catch { }
             }
 
             if (root == null)
             {
                 Transform t = gui.transform.Find("ItemList/Items/ListRoot");
-                if (t != null)
+                if (t is RectTransform rt)
                 {
-                    root = t as RectTransform;
-                    if (_listRootField != null && root != null)
-                        _listRootField.SetValue(gui, root);
+                    root = rt;
+                    _listRootField?.SetValue(gui, rt);
                 }
             }
-
             return root;
         }
 
@@ -205,16 +170,9 @@ namespace HaldorOverhaul
             if (_buySelectedItemMethod != null)
             {
                 try { _buySelectedItemMethod.Invoke(gui, null); }
-                catch (Exception ex)
-                {
-                    HaldorOverhaul.Log.LogWarning($"[StoreGuiPatches] InvokeBuySelectedItem failed: {ex.Message}");
-                }
+                catch { }
             }
         }
-
-        //=============================================================================
-        // TRADER PATCH - Inject custom items
-        //=============================================================================
 
         [HarmonyPatch(typeof(Trader), "GetAvailableItems")]
         [HarmonyPostfix]
@@ -231,10 +189,8 @@ namespace HaldorOverhaul
 
                 if (!isHaldor) return;
 
-                // Don't modify if config is empty - let vanilla items remain
                 if (ConfigLoader.BuyEntries == null || ConfigLoader.BuyEntries.Count == 0) return;
 
-                // DIAGNOSTIC: Log first 10 config entries to see what's actually loaded
                 HaldorOverhaul.Log.LogInfo($"[GetAvailableItems] Checking first 10 config entries for boss keys:");
                 for (int dbgIdx = 0; dbgIdx < Math.Min(10, ConfigLoader.BuyEntries.Count); dbgIdx++)
                 {
@@ -242,13 +198,11 @@ namespace HaldorOverhaul
                     HaldorOverhaul.Log.LogInfo($"  [{dbgIdx}] prefab='{dbgEntry?.prefab ?? "NULL"}', requiredGlobalKey='{dbgEntry?.requiredGlobalKey ?? "NULL"}' (isNullOrEmpty={string.IsNullOrEmpty(dbgEntry?.requiredGlobalKey)})");
                 }
 
-                // Build new items list FIRST before clearing
                 List<Trader.TradeItem> newItems = new List<Trader.TradeItem>();
                 int skippedByKey = 0;
                 int addedCount = 0;
                 int entriesWithKeys = 0;
 
-                // Count how many entries have boss key requirements
                 foreach (var countEntry in ConfigLoader.BuyEntries)
                 {
                     if (countEntry != null && !string.IsNullOrEmpty(countEntry.requiredGlobalKey))
@@ -260,7 +214,6 @@ namespace HaldorOverhaul
                 {
                     if (entry == null || string.IsNullOrEmpty(entry.prefab)) continue;
 
-                    // Debug: Log first 5 items with keys
                     bool shouldLog = !string.IsNullOrEmpty(entry.requiredGlobalKey) && skippedByKey + addedCount < 5;
 
                     if (!string.IsNullOrEmpty(entry.requiredGlobalKey))
@@ -290,15 +243,13 @@ namespace HaldorOverhaul
                         m_prefab = itemDrop,
                         m_price = entry.price,
                         m_stack = entry.stack,
-                        m_requiredGlobalKey = ""  // Don't preserve key - already filtered above
+                        m_requiredGlobalKey = ""
                     };
 
                     newItems.Add(tradeItem);
                     addedCount++;
                 }
 
-                // Only replace items if we have something to show
-                // This prevents empty list crash in FillList
                 if (newItems.Count > 0)
                 {
                     HaldorOverhaul.Log.LogInfo($"[GetAvailableItems] Filtering complete: configTotal={ConfigLoader.BuyEntries.Count}, skippedByKey={skippedByKey}, added={addedCount}, final={newItems.Count}");
@@ -309,7 +260,6 @@ namespace HaldorOverhaul
                 {
                     HaldorOverhaul.Log.LogWarning($"[GetAvailableItems] No items to add (skippedByKey={skippedByKey}), using vanilla items ({__result.Count}) for trader={traderName}");
                 }
-                // If newItems is empty, leave vanilla items intact
             }
             catch (Exception ex)
             {
@@ -317,13 +267,6 @@ namespace HaldorOverhaul
             }
         }
 
-        //=============================================================================
-        // STOREGUI PATCHES
-        //=============================================================================
-
-        /// <summary>
-        /// Manual implementation of StoreGui.FillList to handle large item lists safely
-        /// </summary>
         private static void ManualFillList(StoreGui instance, List<Trader.TradeItem> items, List<GameObject> itemList, RectTransform listRoot)
         {
             if (instance == null || items == null || itemList == null)
@@ -332,11 +275,9 @@ namespace HaldorOverhaul
                 return;
             }
 
-            // Validate list counts before processing
             if (items.Count == 0)
             {
                 HaldorOverhaul.Log.LogDebug("[StoreGuiPatches] ManualFillList: No items to display");
-                // Hide all UI elements
                 for (int i = 0; i < itemList.Count; i++)
                 {
                     if (itemList[i] != null)
@@ -351,8 +292,6 @@ namespace HaldorOverhaul
                 return;
             }
 
-            // CRITICAL: We can only show as many items as we have UI rows
-            // The items list is already filtered by global keys (boss defeats), so it only contains currently buyable items
             int maxDisplayable = Mathf.Min(items.Count, itemList.Count);
 
             HaldorOverhaul.Log.LogInfo($"[StoreGuiPatches] ManualFillList: items={items.Count}, uiElements={itemList.Count}, maxDisplayable={maxDisplayable}");
@@ -363,7 +302,6 @@ namespace HaldorOverhaul
             int nullItems = 0;
             int nullElements = 0;
 
-            // CRITICAL: First clear ALL "selected" states to prevent double-highlight bug
             for (int clearIdx = 0; clearIdx < itemList.Count; clearIdx++)
             {
                 if (itemList[clearIdx] == null) continue;
@@ -372,10 +310,8 @@ namespace HaldorOverhaul
                     sel.gameObject.SetActive(false);
             }
 
-            // Process only the items we have UI elements for
             for (int i = 0; i < maxDisplayable; i++)
             {
-                // Extra safety: verify indices are in bounds
                 if (i >= items.Count || i >= itemList.Count)
                 {
                     HaldorOverhaul.Log.LogWarning($"[StoreGuiPatches] ManualFillList: Index {i} out of bounds (items={items.Count}, itemList={itemList.Count})");
@@ -398,7 +334,6 @@ namespace HaldorOverhaul
                     continue;
                 }
 
-                // Log element info around the problem index
                 if (i >= 118 && i < 122)
                 {
                     string prefabName = tradeItem.m_prefab?.name ?? "NULL";
@@ -407,19 +342,16 @@ namespace HaldorOverhaul
                     HaldorOverhaul.Log.LogInfo($"[StoreGuiPatches] DEBUG item {i}: prefab='{prefabName}', uiElement='{elemName}', children={childCount}");
                 }
 
-                // CRITICAL: Check global key requirement (same as vanilla FillList)
-                // Skip items that require a boss key that hasn't been defeated yet
                 if (!string.IsNullOrEmpty(tradeItem.m_requiredGlobalKey))
                 {
                     bool hasKey = ZoneSystem.instance != null && ZoneSystem.instance.GetGlobalKey(tradeItem.m_requiredGlobalKey);
-                    if (i < 5) // Log first 5 items with keys for debugging
+                    if (i < 5)
                     {
                         HaldorOverhaul.Log.LogInfo($"[StoreGuiPatches] Item {i} requires key '{tradeItem.m_requiredGlobalKey}', hasKey={hasKey}, ZoneSystem={(ZoneSystem.instance != null ? "OK" : "NULL")}");
                     }
 
                     if (!hasKey)
                     {
-                        // Hide this item - it's locked behind a boss that hasn't been defeated
                         uiElement.SetActive(false);
                         hiddenByKeyCount++;
                         continue;
@@ -430,25 +362,19 @@ namespace HaldorOverhaul
 
                 try
                 {
-                    // Set the UI element active
                     uiElement.SetActive(true);
 
-                    // Ensure element is parented to listRoot but DON'T set position manually
-                    // The category system will handle positioning in Postfix
                     RectTransform rt = uiElement.transform as RectTransform;
                     if (rt != null && listRoot != null && rt.parent != listRoot)
                     {
                         rt.SetParent(listRoot, false);
                     }
 
-                    // Populate UI element with item data
-                    // Use safe null-checking throughout
                     UnityEngine.UI.Image iconImage = null;
                     Transform iconTransform = uiElement.transform.Find("icon");
                     if (iconTransform != null)
                         iconImage = iconTransform.GetComponent<UnityEngine.UI.Image>();
-                    
-                    // Fallback: search children if direct Find fails
+
                     if (iconImage == null)
                     {
                         UnityEngine.UI.Image[] images = uiElement.GetComponentsInChildren<UnityEngine.UI.Image>(true);
@@ -462,7 +388,6 @@ namespace HaldorOverhaul
                         iconImage.color = Color.white;
                     }
 
-                    // Find name text - use safe access
                     TMPro.TextMeshProUGUI nameText = null;
                     Transform nameTransform = uiElement.transform.Find("name");
                     if (nameTransform != null)
@@ -470,7 +395,6 @@ namespace HaldorOverhaul
 
                     if (nameText == null)
                     {
-                        // Fallback: find first TextMeshProUGUI named "name"
                         TMPro.TextMeshProUGUI[] allTexts = uiElement.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true);
                         if (allTexts != null)
                         {
@@ -490,7 +414,6 @@ namespace HaldorOverhaul
                         nameText.text = UIManager.Localize(tradeItem.m_prefab.m_itemData.m_shared.m_name);
                     }
 
-                    // Find price text - use safe access
                     TMPro.TextMeshProUGUI priceText = null;
                     Transform priceTransform = uiElement.transform.Find("price");
                     if (priceTransform != null)
@@ -515,11 +438,9 @@ namespace HaldorOverhaul
                     if (priceText != null)
                     {
                         priceText.text = tradeItem.m_price.ToString();
-                        // Color based on affordability
                         priceText.color = (playerCoins >= tradeItem.m_price) ? Color.white : new Color(1f, 0f, 1f, 1f);
                     }
 
-                    // Stack count - use safe access
                     TMPro.TextMeshProUGUI stackText = null;
                     Transform stackTransform = uiElement.transform.Find("stack");
                     if (stackTransform != null)
@@ -554,7 +475,6 @@ namespace HaldorOverhaul
                         }
                     }
 
-                    // Deselect by default - use safe access
                     Transform selected = uiElement.transform.Find("selected");
                     if (selected != null)
                     {
@@ -563,7 +483,6 @@ namespace HaldorOverhaul
                 }
                 catch (Exception ex)
                 {
-                    // Only log first few errors to avoid spam
                     if (i < 125)
                     {
                         HaldorOverhaul.Log.LogWarning($"[StoreGuiPatches] ManualFillList: Error processing item {i}: {ex.Message}");
@@ -572,7 +491,6 @@ namespace HaldorOverhaul
                 }
             }
 
-            // Hide excess UI elements
             for (int j = maxDisplayable; j < itemList.Count; j++)
             {
                 try
@@ -582,8 +500,6 @@ namespace HaldorOverhaul
                 }
                 catch { }
             }
-
-            // DON'T set listRoot height manually - the category system will handle layout in Postfix
 
             HaldorOverhaul.Log.LogInfo($"[StoreGuiPatches] ManualFillList completed: totalItems={items.Count}, shown={shownCount}, hiddenByKey={hiddenByKeyCount}, uiElements={itemList.Count}, nullItems={nullItems}, nullElements={nullElements}");
         }
@@ -608,10 +524,7 @@ namespace HaldorOverhaul
 
         [HarmonyPatch(typeof(StoreGui), "Hide")]
         [HarmonyPostfix]
-        private static void StoreGui_Hide_Postfix()
-        {
-            UIManager.OnStoreClosed();
-        }
+        private static void StoreGui_Hide_Postfix() => UIManager.OnStoreClosed();
 
         [HarmonyPatch(typeof(StoreGui), "Update")]
         [HarmonyPostfix]
@@ -691,7 +604,6 @@ namespace HaldorOverhaul
                 int itemCount = items.Count;
                 int listCount = list.Count;
 
-                // Ensure we have a valid root for vanilla FillList
                 if (root == null)
                 {
                     GameObject go = new GameObject("ListRoot_Fallback", typeof(RectTransform));
@@ -706,9 +618,6 @@ namespace HaldorOverhaul
                     HaldorOverhaul.Log.LogWarning("[StoreGuiPatches] FillList_Prefix: listRoot still null; created fallback root");
                 }
 
-                // Ensure UI pool is large enough to avoid FillList index errors when items exceed pooled rows
-                // IMPORTANT: DO NOT trim the items list! The category system needs all items.
-                // ManualFillList will safely handle displaying only what fits in the UI pool.
                 if (listCount < itemCount)
                 {
                     int needed = itemCount - listCount;
@@ -724,7 +633,6 @@ namespace HaldorOverhaul
 
                     HaldorOverhaul.Log.LogInfo($"[StoreGuiPatches] Pool expansion: template={template?.name ?? "NULL"}, parent={parent?.name ?? "NULL"}");
 
-                    // Try to expand the UI pool by cloning template
                     if (template != null && parent != null)
                     {
                         int beforeCount = list.Count;
@@ -735,8 +643,7 @@ namespace HaldorOverhaul
                                 GameObject clone = UnityEngine.Object.Instantiate(template, parent);
                                 clone.name = $"StoreElement_Clone_{beforeCount + i}";
                                 clone.SetActive(false);
-                                
-                                // IMPORTANT: Clear any "selected" state on cloned elements to prevent double-highlight
+
                                 Transform selectedTransform = clone.transform.Find("selected");
                                 if (selectedTransform != null)
                                     selectedTransform.gameObject.SetActive(false);
@@ -754,7 +661,6 @@ namespace HaldorOverhaul
                         if (_itemListField != null)
                         {
                             _itemListField.SetValue(__instance, list);
-                            // Verify the field was actually set
                             List<GameObject> verify = GetItemList(__instance);
                             if (verify != null && verify.Count == listCount)
                             {
@@ -763,7 +669,6 @@ namespace HaldorOverhaul
                             else
                             {
                                 HaldorOverhaul.Log.LogWarning($"[StoreGuiPatches] Pool expanded but reflection update failed (local={listCount}, actual={verify?.Count ?? -1})");
-                                // Update our local reference
                                 list = verify ?? list;
                                 listCount = list.Count;
                             }
@@ -783,32 +688,27 @@ namespace HaldorOverhaul
                     HaldorOverhaul.Log.LogInfo($"[StoreGuiPatches] Pool size OK: {listCount} rows for {itemCount} items");
                 }
 
-                // Re-verify all fields after expansion attempts
                 List<GameObject> finalList = GetItemList(__instance);
                 RectTransform finalRoot = GetListRoot(__instance);
                 int finalListCount = finalList?.Count ?? 0;
 
                 HaldorOverhaul.Log.LogInfo($"[StoreGuiPatches] FillList_Prefix final state: trader={trader?.m_name ?? "NULL"}, items={itemCount}, itemList={finalListCount}, root={finalRoot?.name ?? "NULL"}, initialized={_fullyInitialized}");
 
-                // CRITICAL CHECK: Verify our list matches what we'll pass to ManualFillList
                 if (finalList != list)
                 {
                     HaldorOverhaul.Log.LogWarning($"[StoreGuiPatches] List reference mismatch! local={list?.Count ?? -1}, fromReflection={finalListCount}");
-                    // Use our local list which has the expanded elements
                     finalList = list;
                     finalListCount = list?.Count ?? 0;
                 }
 
-                // Use ManualFillList - vanilla resets m_itemList internally despite reflection
-                // Reflection-set values don't persist into vanilla's execution context
                 HaldorOverhaul.Log.LogInfo($"[StoreGuiPatches] Calling ManualFillList: items={items?.Count ?? 0}, uiElements={finalListCount}");
                 ManualFillList(__instance, items ?? new List<Trader.TradeItem>(), finalList ?? new List<GameObject>(), finalRoot);
-                return false; // Skip vanilla FillList
+                return false;
             }
             catch (Exception ex)
             {
                 HaldorOverhaul.Log.LogError($"[StoreGuiPatches] FillList_Prefix failed: {ex.Message}\n{ex.StackTrace}");
-                return true; // Let vanilla try to run
+                return true;
             }
         }
 
@@ -827,7 +727,6 @@ namespace HaldorOverhaul
 
                 HaldorOverhaul.Log.LogInfo($"[StoreGuiPatches] FillList_Postfix: itemCount={itemList.Count}, initialized={_fullyInitialized}, isOpen={UIManager.IsOpen()}");
 
-                // Disable tooltips on buy items
                 foreach (GameObject item in itemList)
                 {
                     if (item == null) continue;
@@ -836,14 +735,12 @@ namespace HaldorOverhaul
                         UnityEngine.Object.Destroy(tooltip);
                 }
 
-                // Apply buy categories if initialized (doesn't need sell panel to be open)
                 if (_fullyInitialized)
                 {
                     List<Trader.TradeItem> tradeItems = GetTradeItems(__instance);
                     RectTransform listRoot = GetListRoot(__instance);
                     HaldorOverhaul.Log.LogInfo($"[StoreGuiPatches] Calling ApplyBuyCategories: listRoot={listRoot?.name ?? "NULL"}, tradeItems={tradeItems?.Count ?? -1}");
 
-                    // Preserve current scroll before we rebuild categories
                     Vector2? scrollPos = UIManager.GetBuyScrollPosition(__instance);
                     float? scrollNorm = UIManager.GetBuyScrollNormalized(__instance);
 
@@ -853,7 +750,6 @@ namespace HaldorOverhaul
                         UIManager.RestoreBuyScroll(__instance, scrollPos, scrollNorm);
                 }
 
-                // Fill sell list only if panel is ready
                 if (_fullyInitialized && UIManager.IsOpen())
                 {
                     UIManager.FillSellableList();
@@ -878,9 +774,8 @@ namespace HaldorOverhaul
 
                 HaldorOverhaul.Log.LogError($"[StoreGuiPatches] FillList exception: trader={trader?.m_name ?? "NULL"}, items={items?.Count ?? -1}, itemList={list?.Count ?? -1}, root={root?.name ?? "NULL"}, message={__exception.Message}");
                 HaldorOverhaul.Log.LogError(__exception.StackTrace);
-                return null; // swallow exception to prevent hard crash while we investigate
+                return null;
             }
-
             return null;
         }
 
@@ -1020,21 +915,20 @@ namespace HaldorOverhaul
         [HarmonyPrefix]
         private static bool StoreGui_SellItem_Prefix(StoreGui __instance)
         {
-            if (!UIManager.IsOpen()) return true;
-            UIManager.SellSelectedItem(__instance);
-            return false;
+            if (UIManager.IsOpen())
+            {
+                UIManager.SellSelectedItem(__instance);
+                return false;
+            }
+            return true;
         }
 
         [HarmonyPatch(typeof(StoreGui), "OnSelectedItem")]
         [HarmonyPostfix]
         private static void StoreGui_OnSelectedItem_Postfix()
         {
-            if (SuppressSellDeselect) return;
-
-            if (UIManager.IsOpen())
-            {
+            if (!SuppressSellDeselect && UIManager.IsOpen())
                 UIManager.DeselectSellSide();
-            }
         }
 
         [HarmonyPatch(typeof(StoreGui), "BuySelectedItem")]
@@ -1042,9 +936,7 @@ namespace HaldorOverhaul
         private static void StoreGui_BuySelectedItem_Postfix()
         {
             if (UIManager.IsOpen())
-            {
                 UIManager.FillSellableList();
-            }
         }
     }
 }

@@ -8,12 +8,11 @@ namespace HaldorOverhaul
 {
     public static class ConfigLoader
     {
-        private static string ConfigDir => Paths.ConfigPath;
-        private static string BuyFile => Path.Combine(ConfigDir, "HaldorOverhaul.haldor.buy.json");
-        private static string SellFile => Path.Combine(ConfigDir, "HaldorOverhaul.haldor.sell.json");
+        private static string BuyFile => Path.Combine(Paths.ConfigPath, "HaldorOverhaul.haldor.buy.json");
+        private static string SellFile => Path.Combine(Paths.ConfigPath, "HaldorOverhaul.haldor.sell.json");
 
-        public static List<TradeEntry> BuyEntries { get; private set; } = new List<TradeEntry>();
-        public static List<TradeEntry> SellEntries { get; private set; } = new List<TradeEntry>();
+        public static List<TradeEntry> BuyEntries { get; private set; } = new();
+        public static List<TradeEntry> SellEntries { get; private set; } = new();
 
         public static void Initialize()
         {
@@ -41,14 +40,13 @@ namespace HaldorOverhaul
         {
             try
             {
-                string json = File.ReadAllText(BuyFile);
-                BuyEntries = JsonConvert.DeserializeObject<List<TradeEntry>>(json) ?? new List<TradeEntry>();
+                BuyEntries = JsonConvert.DeserializeObject<List<TradeEntry>>(File.ReadAllText(BuyFile)) ?? new();
                 HaldorOverhaul.Log.LogInfo($"[ConfigLoader] Loaded {BuyEntries.Count} BUY entries.");
             }
             catch (Exception ex)
             {
                 HaldorOverhaul.Log.LogError($"[ConfigLoader] Error loading BUY config: {ex}");
-                BuyEntries = new List<TradeEntry>();
+                BuyEntries = new();
             }
         }
 
@@ -56,52 +54,29 @@ namespace HaldorOverhaul
         {
             try
             {
-                string json = File.ReadAllText(SellFile);
-                SellEntries = JsonConvert.DeserializeObject<List<TradeEntry>>(json) ?? new List<TradeEntry>();
+                SellEntries = JsonConvert.DeserializeObject<List<TradeEntry>>(File.ReadAllText(SellFile)) ?? new();
                 HaldorOverhaul.Log.LogInfo($"[ConfigLoader] Loaded {SellEntries.Count} SELL entries.");
             }
             catch (Exception ex)
             {
                 HaldorOverhaul.Log.LogError($"[ConfigLoader] Error loading SELL config: {ex}");
-                SellEntries = new List<TradeEntry>();
+                SellEntries = new();
             }
         }
 
-        private static string DefaultBuyJson()
+        private static string DefaultBuyJson() => JsonConvert.SerializeObject(new List<TradeEntry>
         {
-            var list = new List<TradeEntry>
-            {
-                new TradeEntry
-                {
-                    prefab = "Wood",
-                    stack = 50,
-                    price = 25,
-                    requiredGlobalKey = "defeated_eikthyr"
-                }
-            };
-            return JsonConvert.SerializeObject(list, Formatting.Indented);
-        }
+            new() { prefab = "Wood", stack = 50, price = 25, requiredGlobalKey = "defeated_eikthyr" }
+        }, Formatting.Indented);
 
-        private static string DefaultSellJson()
+        private static string DefaultSellJson() => JsonConvert.SerializeObject(new List<TradeEntry>
         {
-            var list = new List<TradeEntry>
-            {
-                new TradeEntry
-                {
-                    prefab = "Wood",
-                    stack = 1,
-                    price = 1
-                }
-            };
-            return JsonConvert.SerializeObject(list, Formatting.Indented);
-        }
+            new() { prefab = "Wood", stack = 1, price = 1 }
+        }, Formatting.Indented);
     }
 
     public class TradeEntry
     {
-        // These are the internal field names used by the mod.
-        // The JsonProperty attributes control how they appear in the JSON files.
-
         [JsonProperty("item_prefab")]
         public string prefab = "";
 
