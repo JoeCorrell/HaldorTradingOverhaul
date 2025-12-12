@@ -1,0 +1,3770 @@
+[
+  {
+    "item_prefab": "Acorn",
+    "item_quantity": 50,
+    "item_price": 12,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "AncientSeed",
+    "item_quantity": 10,
+    "item_price": 105,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "ArmorAshlandsMediumChest",
+    "item_quantity": 1,
+    "item_price": 1920,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "ArmorAshlandsMediumlegs",
+    "item_quantity": 1,
+    "item_price": 1800,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "ArmorBerserkerChest",
+    "item_quantity": 1,
+    "item_price": 640,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "ArmorBerserkerLegs",
+    "item_quantity": 1,
+    "item_price": 600,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "ArmorBerserkerUndeadChest",
+    "item_quantity": 1,
+    "item_price": 3437,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "ArmorBerserkerUndeadLegs",
+    "item_quantity": 1,
+    "item_price": 3577,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "ArmorBronzeChest",
+    "item_quantity": 1,
+    "item_price": 818,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "ArmorBronzeLegs",
+    "item_quantity": 1,
+    "item_price": 818,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "ArmorCarapaceChest",
+    "item_quantity": 1,
+    "item_price": 48587,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "ArmorCarapaceLegs",
+    "item_quantity": 1,
+    "item_price": 48587,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "ArmorFenringChest",
+    "item_quantity": 1,
+    "item_price": 40,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArmorFenringLegs",
+    "item_quantity": 1,
+    "item_price": 37,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArmorFlametalChest",
+    "item_quantity": 1,
+    "item_price": 156645,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "ArmorFlametalLegs",
+    "item_quantity": 1,
+    "item_price": 143665,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "ArmorHarvester1",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArmorIronChest",
+    "item_quantity": 1,
+    "item_price": 5347,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "ArmorIronLegs",
+    "item_quantity": 1,
+    "item_price": 5347,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "ArmorLeatherChest",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArmorLeatherLegs",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArmorMageChest",
+    "item_quantity": 1,
+    "item_price": 105656,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "ArmorMageChest_Ashlands",
+    "item_quantity": 1,
+    "item_price": 135405,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "ArmorMageLegs",
+    "item_quantity": 1,
+    "item_price": 114137,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "ArmorMageLegs_Ashlands",
+    "item_quantity": 1,
+    "item_price": 102365,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "ArmorPaddedCuirass",
+    "item_quantity": 1,
+    "item_price": 18760,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "ArmorPaddedGreaves",
+    "item_quantity": 1,
+    "item_price": 18760,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "ArmorRagsChest",
+    "item_quantity": 1,
+    "item_price": 62,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArmorRagsLegs",
+    "item_quantity": 1,
+    "item_price": 62,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArmorRootChest",
+    "item_quantity": 1,
+    "item_price": 3028,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "ArmorRootLegs",
+    "item_quantity": 1,
+    "item_price": 3028,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "ArmorTrollLeatherChest",
+    "item_quantity": 1,
+    "item_price": 772,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "ArmorTrollLeatherLegs",
+    "item_quantity": 1,
+    "item_price": 772,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "ArmorTunic1",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArmorTunic10",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArmorTunic2",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArmorTunic3",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArmorTunic4",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArmorTunic5",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArmorTunic6",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArmorTunic7",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArmorTunic8",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArmorTunic9",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArmorWolfChest",
+    "item_quantity": 1,
+    "item_price": 14783,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "ArmorWolfLegs",
+    "item_quantity": 1,
+    "item_price": 15968,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "ArrowBronze",
+    "item_quantity": 50,
+    "item_price": 66,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "ArrowCarapace",
+    "item_quantity": 50,
+    "item_price": 825,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "ArrowCharred",
+    "item_quantity": 50,
+    "item_price": 1320,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "ArrowFire",
+    "item_quantity": 50,
+    "item_price": 27,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArrowFlint",
+    "item_quantity": 50,
+    "item_price": 27,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ArrowFrost",
+    "item_quantity": 50,
+    "item_price": 242,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "ArrowIron",
+    "item_quantity": 50,
+    "item_price": 132,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "ArrowNeedle",
+    "item_quantity": 50,
+    "item_price": 440,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "ArrowObsidian",
+    "item_quantity": 50,
+    "item_price": 242,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "ArrowPoison",
+    "item_quantity": 50,
+    "item_price": 242,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "ArrowSilver",
+    "item_quantity": 50,
+    "item_price": 242,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "ArrowWood",
+    "item_quantity": 50,
+    "item_price": 27,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "AskBladder",
+    "item_quantity": 15,
+    "item_price": 150,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "AskHide",
+    "item_quantity": 10,
+    "item_price": 200,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "AsksvinEgg",
+    "item_quantity": 5,
+    "item_price": 1320,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "AsksvinMeat",
+    "item_quantity": 5,
+    "item_price": 1200,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "AtgeirBlackmetal",
+    "item_quantity": 1,
+    "item_price": 39578,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "AtgeirBronze",
+    "item_quantity": 1,
+    "item_price": 1326,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "AtgeirHimminAfl",
+    "item_quantity": 1,
+    "item_price": 77984,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "AtgeirIron",
+    "item_quantity": 1,
+    "item_price": 8042,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "AtgeirWood",
+    "item_quantity": 1,
+    "item_price": 181,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "AxeBerzerkr",
+    "item_quantity": 1,
+    "item_price": 191337,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "AxeBerzerkrBlood",
+    "item_quantity": 1,
+    "item_price": 60,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "AxeBerzerkrLightning",
+    "item_quantity": 1,
+    "item_price": 60,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "AxeBerzerkrNature",
+    "item_quantity": 1,
+    "item_price": 60,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "AxeBlackMetal",
+    "item_quantity": 1,
+    "item_price": 27694,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "AxeBronze",
+    "item_quantity": 1,
+    "item_price": 1287,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "AxeFlint",
+    "item_quantity": 1,
+    "item_price": 85,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "AxeIron",
+    "item_quantity": 1,
+    "item_price": 5353,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "AxeJotunBane",
+    "item_quantity": 1,
+    "item_price": 53808,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "AxeStone",
+    "item_quantity": 1,
+    "item_price": 56,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "AxeWood",
+    "item_quantity": 1,
+    "item_price": 181,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "BarberKit",
+    "item_quantity": 1,
+    "item_price": 500,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Barley",
+    "item_quantity": 30,
+    "item_price": 300,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "BarleyFlour",
+    "item_quantity": 20,
+    "item_price": 450,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "BarleyWine",
+    "item_quantity": 10,
+    "item_price": 360,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "BarleyWineBase",
+    "item_quantity": 5,
+    "item_price": 6568,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "BarrelRings",
+    "item_quantity": 50,
+    "item_price": 27,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Battleaxe",
+    "item_quantity": 1,
+    "item_price": 12309,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "BattleaxeBlackmetal",
+    "item_quantity": 1,
+    "item_price": 960,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "BattleaxeCrystal",
+    "item_quantity": 1,
+    "item_price": 528,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "BattleaxeSkullSplittur",
+    "item_quantity": 1,
+    "item_price": 60,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "BattleaxeWood",
+    "item_quantity": 1,
+    "item_price": 181,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "BeechSeeds",
+    "item_quantity": 50,
+    "item_price": 6,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Bell",
+    "item_quantity": 5,
+    "item_price": 3663,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "BellFragment",
+    "item_quantity": 1,
+    "item_price": 14400,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "BeltStrength",
+    "item_quantity": 1,
+    "item_price": 35,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Bilebag",
+    "item_quantity": 15,
+    "item_price": 2560,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "BirchSeeds",
+    "item_quantity": 50,
+    "item_price": 10,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "BjornHide",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "BjornMeat",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "BjornPaw",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "BlackCore",
+    "item_quantity": 5,
+    "item_price": 4000,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "BlackMarble",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "BlackMetal",
+    "item_quantity": 15,
+    "item_price": 840,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "BlackMetalScrap",
+    "item_quantity": 20,
+    "item_price": 420,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "BlackSoup",
+    "item_quantity": 10,
+    "item_price": 85,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Blackwood",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Bloodbag",
+    "item_quantity": 20,
+    "item_price": 125,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "BloodPudding",
+    "item_quantity": 10,
+    "item_price": 1140,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "Blueberries",
+    "item_quantity": 50,
+    "item_price": 8,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "BoarJerky",
+    "item_quantity": 50,
+    "item_price": 24,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "BoltBlackmetal",
+    "item_quantity": 50,
+    "item_price": 95,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "BoltBone",
+    "item_quantity": 50,
+    "item_price": 27,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "BoltCarapace",
+    "item_quantity": 50,
+    "item_price": 825,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "BoltCharred",
+    "item_quantity": 50,
+    "item_price": 1320,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "BoltIron",
+    "item_quantity": 50,
+    "item_price": 132,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "BombBile",
+    "item_quantity": 20,
+    "item_price": 2880,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "BombLava",
+    "item_quantity": 20,
+    "item_price": 3520,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "BombOoze",
+    "item_quantity": 20,
+    "item_price": 250,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "BombSiege",
+    "item_quantity": 10,
+    "item_price": 6400,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "BombSmoke",
+    "item_quantity": 20,
+    "item_price": 1280,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "BoneFragments",
+    "item_quantity": 30,
+    "item_price": 12,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "BoneMawSerpentMeat",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "BonemawSerpentScale",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "BonemawSerpentTooth",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "BowAshlands",
+    "item_quantity": 1,
+    "item_price": 67577,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "BowAshlandsBlood",
+    "item_quantity": 1,
+    "item_price": 2640,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "BowAshlandsRoot",
+    "item_quantity": 1,
+    "item_price": 2640,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "BowAshlandsStorm",
+    "item_quantity": 1,
+    "item_price": 2640,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "BowDraugrFang",
+    "item_quantity": 1,
+    "item_price": 15104,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "BowFineWood",
+    "item_quantity": 1,
+    "item_price": 651,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "BowHuntsman",
+    "item_quantity": 1,
+    "item_price": 5771,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "BowSpineSnap",
+    "item_quantity": 1,
+    "item_price": 41256,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "Bread",
+    "item_quantity": 10,
+    "item_price": 660,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "BreadDough",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Bronze",
+    "item_quantity": 20,
+    "item_price": 120,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "BronzeNails",
+    "item_quantity": 50,
+    "item_price": 30,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "BronzeScrap",
+    "item_quantity": 20,
+    "item_price": 90,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "BugMeat",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "CapeAsh",
+    "item_quantity": 1,
+    "item_price": 46610,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "CapeAsksvin",
+    "item_quantity": 1,
+    "item_price": 13570,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "CapeDeerHide",
+    "item_quantity": 1,
+    "item_price": 165,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "CapeFeather",
+    "item_quantity": 1,
+    "item_price": 89268,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "CapeLinen",
+    "item_quantity": 1,
+    "item_price": 16576,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "CapeLox",
+    "item_quantity": 1,
+    "item_price": 8288,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "CapeOdin",
+    "item_quantity": 1,
+    "item_price": 185,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "CapeTrollHide",
+    "item_quantity": 1,
+    "item_price": 1699,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "CapeWolf",
+    "item_quantity": 1,
+    "item_price": 5545,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "Carapace",
+    "item_quantity": 20,
+    "item_price": 900,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "Carrot",
+    "item_quantity": 30,
+    "item_price": 12,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "CarrotSeeds",
+    "item_quantity": 50,
+    "item_price": 10,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "CarrotSoup",
+    "item_quantity": 10,
+    "item_price": 50,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Catapult_ammo",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "CelestialFeather",
+    "item_quantity": 5,
+    "item_price": 6400,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "CeramicPlate",
+    "item_quantity": 20,
+    "item_price": 100,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Chain",
+    "item_quantity": 10,
+    "item_price": 250,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "CharcoalResin",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "CharredBone",
+    "item_quantity": 20,
+    "item_price": 1440,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "CharredCogwheel",
+    "item_quantity": 15,
+    "item_price": 2880,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "Charredskull",
+    "item_quantity": 15,
+    "item_price": 1920,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "ChickenEgg",
+    "item_quantity": 20,
+    "item_price": 600,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "ChickenMeat",
+    "item_quantity": 20,
+    "item_price": 700,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "Chitin",
+    "item_quantity": 20,
+    "item_price": 80,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Cloudberry",
+    "item_quantity": 30,
+    "item_price": 210,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "Club",
+    "item_quantity": 1,
+    "item_price": 50,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Coal",
+    "item_quantity": 50,
+    "item_price": 12,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "CookedAsksvinMeat",
+    "item_quantity": 10,
+    "item_price": 3200,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "CookedBjornMeat",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "CookedBoneMawSerpentMeat",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "CookedBugMeat",
+    "item_quantity": 10,
+    "item_price": 130,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "CookedChickenMeat",
+    "item_quantity": 10,
+    "item_price": 1300,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "CookedDeerMeat",
+    "item_quantity": 20,
+    "item_price": 30,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "CookedEgg",
+    "item_quantity": 10,
+    "item_price": 120,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "CookedHareMeat",
+    "item_quantity": 10,
+    "item_price": 1250,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "CookedLoxMeat",
+    "item_quantity": 10,
+    "item_price": 780,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "CookedMeat",
+    "item_quantity": 20,
+    "item_price": 30,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "CookedVoltureMeat",
+    "item_quantity": 10,
+    "item_price": 2880,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "CookedWolfMeat",
+    "item_quantity": 10,
+    "item_price": 400,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "Copper",
+    "item_quantity": 20,
+    "item_price": 75,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "CopperOre",
+    "item_quantity": 30,
+    "item_price": 37,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "CopperScrap",
+    "item_quantity": 30,
+    "item_price": 45,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "CrossbowArbalest",
+    "item_quantity": 1,
+    "item_price": 2981,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "CrossbowRipper",
+    "item_quantity": 1,
+    "item_price": 65180,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "CrossbowRipperBlood",
+    "item_quantity": 1,
+    "item_price": 55,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "CrossbowRipperLightning",
+    "item_quantity": 1,
+    "item_price": 55,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "CrossbowRipperNature",
+    "item_quantity": 1,
+    "item_price": 55,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "CryptKey",
+    "item_quantity": 1,
+    "item_price": 600,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "Crystal",
+    "item_quantity": 20,
+    "item_price": 360,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "Cultivator",
+    "item_quantity": 1,
+    "item_price": 896,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "Dandelion",
+    "item_quantity": 50,
+    "item_price": 6,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "DeerHide",
+    "item_quantity": 20,
+    "item_price": 18,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "DeerMeat",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "DeerStew",
+    "item_quantity": 30,
+    "item_price": 54,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Demister",
+    "item_quantity": 1,
+    "item_price": 3091,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "DragonEgg",
+    "item_quantity": 1,
+    "item_price": 8000,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "DragonTear",
+    "item_quantity": 1,
+    "item_price": 2000,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "DvergerArbalest",
+    "item_quantity": 1,
+    "item_price": 35,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "DvergerStaffFire",
+    "item_quantity": 1,
+    "item_price": 35,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "DvergerStaffHeal",
+    "item_quantity": 1,
+    "item_price": 35,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "DvergerStaffIce",
+    "item_quantity": 1,
+    "item_price": 35,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "DvergerStaffSupport",
+    "item_quantity": 1,
+    "item_price": 35,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "DvergrKey",
+    "item_quantity": 1,
+    "item_price": 10000,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "DvergrKeyFragment",
+    "item_quantity": 3,
+    "item_price": 6000,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "DvergrNeedle",
+    "item_quantity": 20,
+    "item_price": 1300,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "DyrnwynBladeFragment",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "DyrnwynHiltFragment",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "DyrnwynTipFragment",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Ectoplasm",
+    "item_quantity": 10,
+    "item_price": 300,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "Eitr",
+    "item_quantity": 10,
+    "item_price": 2800,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "ElderBark",
+    "item_quantity": 30,
+    "item_price": 75,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "Entrails",
+    "item_quantity": 20,
+    "item_price": 87,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "Eyescream",
+    "item_quantity": 10,
+    "item_price": 640,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "FaderDrop",
+    "item_quantity": 1,
+    "item_price": 40000,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "FeastAshlands",
+    "item_quantity": 5,
+    "item_price": 3198,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "FeastBlackforest",
+    "item_quantity": 5,
+    "item_price": 675,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "FeastMeadows",
+    "item_quantity": 10,
+    "item_price": 279,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FeastMistlands",
+    "item_quantity": 5,
+    "item_price": 3092,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "FeastMountains",
+    "item_quantity": 5,
+    "item_price": 1117,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "FeastOceans",
+    "item_quantity": 10,
+    "item_price": 460,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "FeastPlains",
+    "item_quantity": 5,
+    "item_price": 2636,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "FeastSwamps",
+    "item_quantity": 5,
+    "item_price": 1596,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "Feathers",
+    "item_quantity": 50,
+    "item_price": 10,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Fiddleheadfern",
+    "item_quantity": 30,
+    "item_price": 70,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FierySvinstew",
+    "item_quantity": 10,
+    "item_price": 5120,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "FineWood",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "FirCone",
+    "item_quantity": 50,
+    "item_price": 8,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FireworksRocket_Blue",
+    "item_quantity": 20,
+    "item_price": 40,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FireworksRocket_Cyan",
+    "item_quantity": 20,
+    "item_price": 40,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FireworksRocket_Green",
+    "item_quantity": 20,
+    "item_price": 40,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FireworksRocket_Purple",
+    "item_quantity": 20,
+    "item_price": 40,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FireworksRocket_Red",
+    "item_quantity": 20,
+    "item_price": 40,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FireworksRocket_White",
+    "item_quantity": 20,
+    "item_price": 40,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FireworksRocket_Yellow",
+    "item_quantity": 20,
+    "item_price": 40,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Fish1",
+    "item_quantity": 20,
+    "item_price": 37,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "Fish10",
+    "item_quantity": 10,
+    "item_price": 220,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Fish11",
+    "item_quantity": 20,
+    "item_price": 30,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Fish12",
+    "item_quantity": 20,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Fish2",
+    "item_quantity": 20,
+    "item_price": 30,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Fish3",
+    "item_quantity": 20,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Fish4_cave",
+    "item_quantity": 10,
+    "item_price": 100,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Fish5",
+    "item_quantity": 10,
+    "item_price": 130,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Fish6",
+    "item_quantity": 15,
+    "item_price": 65,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Fish7",
+    "item_quantity": 15,
+    "item_price": 55,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Fish8",
+    "item_quantity": 10,
+    "item_price": 90,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Fish9",
+    "item_quantity": 10,
+    "item_price": 180,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FishAndBread",
+    "item_quantity": 10,
+    "item_price": 125,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FishAndBreadUncooked",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FishAnglerRaw",
+    "item_quantity": 10,
+    "item_price": 100,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FishCooked",
+    "item_quantity": 20,
+    "item_price": 45,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FishingBait",
+    "item_quantity": 100,
+    "item_price": 8,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FishingBaitAshlands",
+    "item_quantity": 50,
+    "item_price": 75,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FishingBaitCave",
+    "item_quantity": 50,
+    "item_price": 40,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FishingBaitDeepNorth",
+    "item_quantity": 50,
+    "item_price": 400,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "FishingBaitForest",
+    "item_quantity": 100,
+    "item_price": 22,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "FishingBaitMistlands",
+    "item_quantity": 50,
+    "item_price": 300,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "FishingBaitOcean",
+    "item_quantity": 100,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FishingBaitPlains",
+    "item_quantity": 100,
+    "item_price": 180,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "FishingBaitSwamp",
+    "item_quantity": 100,
+    "item_price": 55,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "FishingRod",
+    "item_quantity": 1,
+    "item_price": 350,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FishRaw",
+    "item_quantity": 20,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FishWraps",
+    "item_quantity": 10,
+    "item_price": 471,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "Flametal",
+    "item_quantity": 10,
+    "item_price": 4480,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "FlametalNew",
+    "item_quantity": 10,
+    "item_price": 4480,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "FlametalOre",
+    "item_quantity": 15,
+    "item_price": 2080,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "FlametalOreNew",
+    "item_quantity": 15,
+    "item_price": 2080,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "Flax",
+    "item_quantity": 30,
+    "item_price": 330,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "Flint",
+    "item_quantity": 50,
+    "item_price": 8,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "FreezeGland",
+    "item_quantity": 10,
+    "item_price": 560,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "GemstoneBlue",
+    "item_quantity": 5,
+    "item_price": 7200,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "GemstoneGreen",
+    "item_quantity": 5,
+    "item_price": 7200,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "GemstoneRed",
+    "item_quantity": 5,
+    "item_price": 7200,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "GiantBloodSack",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "GoblinArmband",
+    "item_quantity": 1,
+    "item_price": 640,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "GoblinHelmet",
+    "item_quantity": 1,
+    "item_price": 640,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "GoblinLegband",
+    "item_quantity": 1,
+    "item_price": 640,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "GoblinLoin",
+    "item_quantity": 1,
+    "item_price": 600,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "GoblinShoulders",
+    "item_quantity": 1,
+    "item_price": 640,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "GoblinTotem",
+    "item_quantity": 1,
+    "item_price": 2400,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "Grausten",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "GreydwarfEye",
+    "item_quantity": 30,
+    "item_price": 30,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "Guck",
+    "item_quantity": 10,
+    "item_price": 150,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "Hammer",
+    "item_quantity": 1,
+    "item_price": 32,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HardAntler",
+    "item_quantity": 1,
+    "item_price": 200,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HareMeat",
+    "item_quantity": 20,
+    "item_price": 650,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "HealthUpgrade_Bonemass",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HealthUpgrade_GDKing",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetAshlandsMediumHood",
+    "item_quantity": 1,
+    "item_price": 1800,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "HelmetBerserkerUndead",
+    "item_quantity": 1,
+    "item_price": 707,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "HelmetBronze",
+    "item_quantity": 1,
+    "item_price": 818,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "HelmetCarapace",
+    "item_quantity": 1,
+    "item_price": 42046,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "HelmetDrake",
+    "item_quantity": 1,
+    "item_price": 13516,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "HelmetDverger",
+    "item_quantity": 1,
+    "item_price": 37,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetFenring",
+    "item_quantity": 1,
+    "item_price": 37,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetFishingHat",
+    "item_quantity": 1,
+    "item_price": 1255,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "HelmetFlametal",
+    "item_quantity": 1,
+    "item_price": 127381,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "HelmetHat1",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetHat10",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetHat2",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetHat3",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetHat4",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetHat5",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetHat6",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetHat7",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetHat8",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetHat9",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetIron",
+    "item_quantity": 1,
+    "item_price": 5347,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "HelmetLeather",
+    "item_quantity": 1,
+    "item_price": 135,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetMage",
+    "item_quantity": 1,
+    "item_price": 74060,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "HelmetMage_Ashlands",
+    "item_quantity": 1,
+    "item_price": 75992,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "HelmetMidsummerCrown",
+    "item_quantity": 1,
+    "item_price": 75,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetOdin",
+    "item_quantity": 1,
+    "item_price": 185,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetPadded",
+    "item_quantity": 1,
+    "item_price": 14770,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "HelmetPointyHat",
+    "item_quantity": 1,
+    "item_price": 301,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "HelmetRoot",
+    "item_quantity": 1,
+    "item_price": 3034,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "HelmetStrawHat",
+    "item_quantity": 1,
+    "item_price": 37,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetSweatBand",
+    "item_quantity": 1,
+    "item_price": 37,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HelmetTrollLeather",
+    "item_quantity": 1,
+    "item_price": 818,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "HelmetYule",
+    "item_quantity": 1,
+    "item_price": 37,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HildirKey_forestcrypt",
+    "item_quantity": 50,
+    "item_price": 27,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HildirKey_mountaincave",
+    "item_quantity": 10,
+    "item_price": 242,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "HildirKey_plainsfortress",
+    "item_quantity": 10,
+    "item_price": 440,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "Hoe",
+    "item_quantity": 1,
+    "item_price": 42,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Honey",
+    "item_quantity": 20,
+    "item_price": 30,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "HoneyGlazedChicken",
+    "item_quantity": 10,
+    "item_price": 2200,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "HoneyGlazedChickenUncooked",
+    "item_quantity": 5,
+    "item_price": 750,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "Iron",
+    "item_quantity": 20,
+    "item_price": 200,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "IronNails",
+    "item_quantity": 50,
+    "item_price": 62,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "IronOre",
+    "item_quantity": 30,
+    "item_price": 100,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "Ironpit",
+    "item_quantity": 20,
+    "item_price": 120,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "IronScrap",
+    "item_quantity": 30,
+    "item_price": 100,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "JuteBlue",
+    "item_quantity": 30,
+    "item_price": 450,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "JuteRed",
+    "item_quantity": 30,
+    "item_price": 450,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "KnifeBlackMetal",
+    "item_quantity": 1,
+    "item_price": 800,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "KnifeButcher",
+    "item_quantity": 1,
+    "item_price": 399,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "KnifeChitin",
+    "item_quantity": 1,
+    "item_price": 2199,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "KnifeCopper",
+    "item_quantity": 1,
+    "item_price": 785,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "KnifeFlint",
+    "item_quantity": 1,
+    "item_price": 77,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "KnifeSilver",
+    "item_quantity": 1,
+    "item_price": 6594,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "KnifeSkollAndHati",
+    "item_quantity": 1,
+    "item_price": 13896,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "KnifeWood",
+    "item_quantity": 1,
+    "item_price": 181,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "Lantern",
+    "item_quantity": 1,
+    "item_price": 1034,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "Larva",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "LeatherScraps",
+    "item_quantity": 30,
+    "item_price": 10,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "LinenThread",
+    "item_quantity": 20,
+    "item_price": 570,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "LoxMeat",
+    "item_quantity": 20,
+    "item_price": 420,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "LoxPelt",
+    "item_quantity": 10,
+    "item_price": 840,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "LoxPie",
+    "item_quantity": 10,
+    "item_price": 1200,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "LoxPieUncooked",
+    "item_quantity": 10,
+    "item_price": 400,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "MaceBronze",
+    "item_quantity": 1,
+    "item_price": 1300,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "MaceEldner",
+    "item_quantity": 1,
+    "item_price": 121429,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "MaceEldnerBlood",
+    "item_quantity": 1,
+    "item_price": 50,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MaceEldnerLightning",
+    "item_quantity": 1,
+    "item_price": 50,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MaceEldnerNature",
+    "item_quantity": 1,
+    "item_price": 50,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MaceIron",
+    "item_quantity": 1,
+    "item_price": 5366,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "MaceNeedle",
+    "item_quantity": 1,
+    "item_price": 16254,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "MaceSilver",
+    "item_quantity": 1,
+    "item_price": 36446,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "MaceWood",
+    "item_quantity": 1,
+    "item_price": 181,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "MagicallyStuffedShroom",
+    "item_quantity": 10,
+    "item_price": 389,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MagicallyStuffedShroomUncooked",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Mandible",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MarinatedGreens",
+    "item_quantity": 5,
+    "item_price": 3457,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "MashedMeat",
+    "item_quantity": 5,
+    "item_price": 1745,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "MeadBaseBugRepellent",
+    "item_quantity": 5,
+    "item_price": 2633,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadBaseBzerker",
+    "item_quantity": 10,
+    "item_price": 289,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadBaseEitrLingering",
+    "item_quantity": 5,
+    "item_price": 12193,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "MeadBaseEitrMinor",
+    "item_quantity": 5,
+    "item_price": 6533,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "MeadBaseFrostResist",
+    "item_quantity": 5,
+    "item_price": 889,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "MeadBaseHasty",
+    "item_quantity": 10,
+    "item_price": 465,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadBaseHealthLingering",
+    "item_quantity": 5,
+    "item_price": 11161,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "MeadBaseHealthMajor",
+    "item_quantity": 5,
+    "item_price": 13109,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadBaseHealthMedium",
+    "item_quantity": 5,
+    "item_price": 1055,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "MeadBaseHealthMinor",
+    "item_quantity": 10,
+    "item_price": 466,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadBaseLightFoot",
+    "item_quantity": 5,
+    "item_price": 3392,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadBasePoisonResist",
+    "item_quantity": 5,
+    "item_price": 692,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "MeadBaseStaminaLingering",
+    "item_quantity": 5,
+    "item_price": 14282,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "MeadBaseStaminaMedium",
+    "item_quantity": 5,
+    "item_price": 2932,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadBaseStaminaMinor",
+    "item_quantity": 5,
+    "item_price": 586,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadBaseStrength",
+    "item_quantity": 5,
+    "item_price": 977,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "MeadBaseSwimmer",
+    "item_quantity": 20,
+    "item_price": 155,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadBaseTamer",
+    "item_quantity": 5,
+    "item_price": 933,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "MeadBaseTasty",
+    "item_quantity": 10,
+    "item_price": 459,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadBugRepellent",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadBzerker",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadEitrLingering",
+    "item_quantity": 5,
+    "item_price": 675,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "MeadEitrMinor",
+    "item_quantity": 5,
+    "item_price": 675,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "MeadFrostResist",
+    "item_quantity": 20,
+    "item_price": 198,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "MeadHasty",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadHealthLingering",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadHealthMajor",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadHealthMedium",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadHealthMinor",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadLightfoot",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadPoisonResist",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadStaminaLingering",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadStaminaMedium",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadStaminaMinor",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadStrength",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadSwimmer",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadTamer",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeadTasty",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MeatPlatter",
+    "item_quantity": 5,
+    "item_price": 675,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "MeatPlatterUncooked",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MechanicalSpring",
+    "item_quantity": 5,
+    "item_price": 4496,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "MinceMeatSauce",
+    "item_quantity": 50,
+    "item_price": 45,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MisthareSupreme",
+    "item_quantity": 5,
+    "item_price": 675,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "MisthareSupremeUncooked",
+    "item_quantity": 5,
+    "item_price": 750,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "MoltenCore",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MorgenHeart",
+    "item_quantity": 3,
+    "item_price": 8800,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "MorgenSinew",
+    "item_quantity": 10,
+    "item_price": 4000,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "Mushroom",
+    "item_quantity": 50,
+    "item_price": 8,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MushroomBlue",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MushroomJotunPuffs",
+    "item_quantity": 20,
+    "item_price": 70,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MushroomMagecap",
+    "item_quantity": 20,
+    "item_price": 100,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MushroomOmelette",
+    "item_quantity": 10,
+    "item_price": 200,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MushroomSmokePuff",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "MushroomYellow",
+    "item_quantity": 50,
+    "item_price": 15,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "NeckTail",
+    "item_quantity": 20,
+    "item_price": 15,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "NeckTailGrilled",
+    "item_quantity": 20,
+    "item_price": 30,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Needle",
+    "item_quantity": 30,
+    "item_price": 360,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "Obsidian",
+    "item_quantity": 30,
+    "item_price": 180,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "Onion",
+    "item_quantity": 30,
+    "item_price": 120,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "OnionSeeds",
+    "item_quantity": 50,
+    "item_price": 100,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "OnionSoup",
+    "item_quantity": 10,
+    "item_price": 380,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "Ooze",
+    "item_quantity": 20,
+    "item_price": 87,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "PickaxeAntler",
+    "item_quantity": 1,
+    "item_price": 312,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "PickaxeBlackMetal",
+    "item_quantity": 1,
+    "item_price": 34500,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "PickaxeBronze",
+    "item_quantity": 1,
+    "item_price": 1641,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "PickaxeIron",
+    "item_quantity": 1,
+    "item_price": 5399,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "PickaxeStone",
+    "item_quantity": 1,
+    "item_price": 81,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "PineCone",
+    "item_quantity": 50,
+    "item_price": 8,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "PiquantPie",
+    "item_quantity": 10,
+    "item_price": 6400,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "PiquantPieUncooked",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Pot_Shard_Green",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Pot_Shard_Red",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ProustitePowder",
+    "item_quantity": 15,
+    "item_price": 2880,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "Pukeberries",
+    "item_quantity": 50,
+    "item_price": 8,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "QueenBee",
+    "item_quantity": 5,
+    "item_price": 1200,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "QueenDrop",
+    "item_quantity": 1,
+    "item_price": 18000,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "QueensJam",
+    "item_quantity": 10,
+    "item_price": 55,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Raspberry",
+    "item_quantity": 50,
+    "item_price": 6,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "RawMeat",
+    "item_quantity": 20,
+    "item_price": 15,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Resin",
+    "item_quantity": 50,
+    "item_price": 6,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "RoastedCrustPie",
+    "item_quantity": 5,
+    "item_price": 2120,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "RoastedCrustPieUncooked",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Root",
+    "item_quantity": 20,
+    "item_price": 150,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "RottenMeat",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "RoundLog",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "RoyalJelly",
+    "item_quantity": 10,
+    "item_price": 2200,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "SaddleAsksvin",
+    "item_quantity": 5,
+    "item_price": 73657,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "SaddleLox",
+    "item_quantity": 10,
+    "item_price": 440,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "Salad",
+    "item_quantity": 10,
+    "item_price": 470,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "Sap",
+    "item_quantity": 20,
+    "item_price": 800,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "Sausages",
+    "item_quantity": 10,
+    "item_price": 225,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "ScaleHide",
+    "item_quantity": 15,
+    "item_price": 1200,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "ScorchingMedley",
+    "item_quantity": 10,
+    "item_price": 1200,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "SeekerAspic",
+    "item_quantity": 10,
+    "item_price": 2500,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "SerpentMeat",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "SerpentMeatCooked",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "SerpentScale",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "SerpentStew",
+    "item_quantity": 30,
+    "item_price": 97,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "SharpeningStone",
+    "item_quantity": 50,
+    "item_price": 28,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ShieldBanded",
+    "item_quantity": 1,
+    "item_price": 2411,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "ShieldBlackmetal",
+    "item_quantity": 1,
+    "item_price": 10851,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "ShieldBlackmetalTower",
+    "item_quantity": 1,
+    "item_price": 13886,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "ShieldBoneTower",
+    "item_quantity": 1,
+    "item_price": 527,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "ShieldBronzeBuckler",
+    "item_quantity": 1,
+    "item_price": 1570,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "ShieldCarapace",
+    "item_quantity": 1,
+    "item_price": 71300,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "ShieldCarapaceBuckler",
+    "item_quantity": 1,
+    "item_price": 66125,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "ShieldCore",
+    "item_quantity": 5,
+    "item_price": 5759,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "ShieldFlametal",
+    "item_quantity": 1,
+    "item_price": 53822,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "ShieldFlametalTower",
+    "item_quantity": 1,
+    "item_price": 68108,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "ShieldIronBuckler",
+    "item_quantity": 1,
+    "item_price": 3047,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "ShieldIronSquare",
+    "item_quantity": 1,
+    "item_price": 1881,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "ShieldIronTower",
+    "item_quantity": 1,
+    "item_price": 3087,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "ShieldKnight",
+    "item_quantity": 1,
+    "item_price": 40,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ShieldSerpentscale",
+    "item_quantity": 1,
+    "item_price": 1616,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "ShieldSilver",
+    "item_quantity": 1,
+    "item_price": 5095,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "ShieldWood",
+    "item_quantity": 1,
+    "item_price": 142,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ShieldWoodTower",
+    "item_quantity": 1,
+    "item_price": 137,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "ShocklateSmoothie",
+    "item_quantity": 20,
+    "item_price": 131,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "Silver",
+    "item_quantity": 15,
+    "item_price": 440,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "SilverOre",
+    "item_quantity": 20,
+    "item_price": 220,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "SizzlingBerryBroth",
+    "item_quantity": 10,
+    "item_price": 2600,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "SledgeCheat",
+    "item_quantity": 1,
+    "item_price": 60,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "SledgeDemolisher",
+    "item_quantity": 1,
+    "item_price": 60374,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "SledgeIron",
+    "item_quantity": 1,
+    "item_price": 19808,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "SledgeStagbreaker",
+    "item_quantity": 1,
+    "item_price": 1055,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "SledgeWood",
+    "item_quantity": 1,
+    "item_price": 181,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "Softtissue",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Sparkler",
+    "item_quantity": 1,
+    "item_price": 17,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "SparklingShroomshake",
+    "item_quantity": 5,
+    "item_price": 4332,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "SpearBronze",
+    "item_quantity": 1,
+    "item_price": 1005,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "SpearCarapace",
+    "item_quantity": 1,
+    "item_price": 19621,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "SpearChitin",
+    "item_quantity": 1,
+    "item_price": 3355,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "SpearElderbark",
+    "item_quantity": 1,
+    "item_price": 4279,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "SpearFlint",
+    "item_quantity": 1,
+    "item_price": 156,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "SpearSplitner",
+    "item_quantity": 1,
+    "item_price": 40717,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "SpearSplitner_Blood",
+    "item_quantity": 1,
+    "item_price": 43851,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "SpearSplitner_Lightning",
+    "item_quantity": 1,
+    "item_price": 43851,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "SpearSplitner_Nature",
+    "item_quantity": 1,
+    "item_price": 43851,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "SpearWolfFang",
+    "item_quantity": 1,
+    "item_price": 3774,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "SpearWood",
+    "item_quantity": 1,
+    "item_price": 181,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "SpicyMarmalade",
+    "item_quantity": 10,
+    "item_price": 280,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "StaffClusterbomb",
+    "item_quantity": 1,
+    "item_price": 34168,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "StaffFireball",
+    "item_quantity": 1,
+    "item_price": 94443,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "StaffGreenRoots",
+    "item_quantity": 1,
+    "item_price": 30569,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "StaffIceShards",
+    "item_quantity": 1,
+    "item_price": 96369,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "StaffLightning",
+    "item_quantity": 1,
+    "item_price": 55784,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "StaffRedTroll",
+    "item_quantity": 1,
+    "item_price": 52737,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "StaffShield",
+    "item_quantity": 1,
+    "item_price": 93293,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "StaffSkeleton",
+    "item_quantity": 1,
+    "item_price": 65032,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "StaminaUpgrade_Greydwarf",
+    "item_quantity": 30,
+    "item_price": 54,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "StaminaUpgrade_Troll",
+    "item_quantity": 30,
+    "item_price": 54,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "StaminaUpgrade_Wraith",
+    "item_quantity": 20,
+    "item_price": 108,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "Stone",
+    "item_quantity": 50,
+    "item_price": 5,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "StoneRock",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "SulfurStone",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "SurtlingCore",
+    "item_quantity": 5,
+    "item_price": 225,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "SwordBlackmetal",
+    "item_quantity": 1,
+    "item_price": 27571,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "SwordBronze",
+    "item_quantity": 1,
+    "item_price": 1274,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "SwordCheat",
+    "item_quantity": 1,
+    "item_price": 50,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "SwordDyrnwyn",
+    "item_quantity": 1,
+    "item_price": 50,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "SwordIron",
+    "item_quantity": 1,
+    "item_price": 5353,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "SwordIronFire",
+    "item_quantity": 1,
+    "item_price": 240,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "SwordMistwalker",
+    "item_quantity": 1,
+    "item_price": 52419,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "SwordNiedhogg",
+    "item_quantity": 1,
+    "item_price": 86258,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "SwordNiedhoggBlood",
+    "item_quantity": 1,
+    "item_price": 50,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "SwordNiedhoggLightning",
+    "item_quantity": 1,
+    "item_price": 50,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "SwordNiedhoggNature",
+    "item_quantity": 1,
+    "item_price": 50,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "SwordSilver",
+    "item_quantity": 1,
+    "item_price": 25397,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "SwordWood",
+    "item_quantity": 1,
+    "item_price": 181,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "Tar",
+    "item_quantity": 20,
+    "item_price": 540,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "Thistle",
+    "item_quantity": 30,
+    "item_price": 30,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "Thunderstone",
+    "item_quantity": 5,
+    "item_price": 800,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "Tin",
+    "item_quantity": 20,
+    "item_price": 75,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "TinOre",
+    "item_quantity": 30,
+    "item_price": 37,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "Torch",
+    "item_quantity": 1,
+    "item_price": 17,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TorchMist",
+    "item_quantity": 1,
+    "item_price": 458,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "TrinketBlackDamageHealth",
+    "item_quantity": 1,
+    "item_price": 11800,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "TrinketBlackStamina",
+    "item_quantity": 1,
+    "item_price": 13681,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "TrinketBronzeHealth",
+    "item_quantity": 1,
+    "item_price": 1538,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "TrinketBronzeStamina",
+    "item_quantity": 1,
+    "item_price": 1337,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "TrinketCarapaceEitr",
+    "item_quantity": 1,
+    "item_price": 26330,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "TrinketChitinSwim",
+    "item_quantity": 1,
+    "item_price": 1110,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TrinketFlametalEitr",
+    "item_quantity": 1,
+    "item_price": 53454,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "TrinketFlametalStaminaHealth",
+    "item_quantity": 1,
+    "item_price": 32922,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "TrinketIronHealth",
+    "item_quantity": 1,
+    "item_price": 1863,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "TrinketIronStamina",
+    "item_quantity": 1,
+    "item_price": 2391,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "TrinketScaleStaminaDamage",
+    "item_quantity": 1,
+    "item_price": 27993,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "TrinketSilverDamage",
+    "item_quantity": 1,
+    "item_price": 5075,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "TrinketSilverResist",
+    "item_quantity": 1,
+    "item_price": 5820,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "TrollHide",
+    "item_quantity": 10,
+    "item_price": 120,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "TrophyAbomination",
+    "item_quantity": 1,
+    "item_price": 875,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "TrophyAsksvin",
+    "item_quantity": 1,
+    "item_price": 6720,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "TrophyBjorn",
+    "item_quantity": 1,
+    "item_price": 320,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TrophyBjornUndead",
+    "item_quantity": 1,
+    "item_price": 380,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TrophyBlob",
+    "item_quantity": 1,
+    "item_price": 225,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "TrophyBoar",
+    "item_quantity": 1,
+    "item_price": 50,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TrophyBonemawSerpent",
+    "item_quantity": 1,
+    "item_price": 600,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TrophyCharredArcher",
+    "item_quantity": 1,
+    "item_price": 5760,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "TrophyCharredMage",
+    "item_quantity": 1,
+    "item_price": 7040,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "TrophyCharredMelee",
+    "item_quantity": 1,
+    "item_price": 5440,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "TrophyCultist",
+    "item_quantity": 1,
+    "item_price": 880,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "TrophyCultist_Hildir",
+    "item_quantity": 1,
+    "item_price": 264,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "TrophyDeathsquito",
+    "item_quantity": 1,
+    "item_price": 900,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "TrophyDeer",
+    "item_quantity": 1,
+    "item_price": 60,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TrophyDraugr",
+    "item_quantity": 1,
+    "item_price": 250,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "TrophyDraugrElite",
+    "item_quantity": 1,
+    "item_price": 500,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "TrophyDraugrFem",
+    "item_quantity": 1,
+    "item_price": 250,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "TrophyDvergr",
+    "item_quantity": 1,
+    "item_price": 4200,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "TrophyFallenValkyrie",
+    "item_quantity": 1,
+    "item_price": 900,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TrophyFenring",
+    "item_quantity": 1,
+    "item_price": 280,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TrophyForestTroll",
+    "item_quantity": 1,
+    "item_price": 72,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "TrophyFrostTroll",
+    "item_quantity": 1,
+    "item_price": 264,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "TrophyGhost",
+    "item_quantity": 1,
+    "item_price": 30,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TrophyGjall",
+    "item_quantity": 1,
+    "item_price": 5800,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "TrophyGoblin",
+    "item_quantity": 1,
+    "item_price": 780,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "TrophyGoblinBrute",
+    "item_quantity": 1,
+    "item_price": 1680,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "TrophyGoblinBruteBrosBrute",
+    "item_quantity": 1,
+    "item_price": 480,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "TrophyGoblinBruteBrosShaman",
+    "item_quantity": 1,
+    "item_price": 480,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "TrophyGoblinShaman",
+    "item_quantity": 1,
+    "item_price": 1500,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "TrophyGreydwarf",
+    "item_quantity": 1,
+    "item_price": 105,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "TrophyGreydwarfBrute",
+    "item_quantity": 1,
+    "item_price": 210,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "TrophyGreydwarfShaman",
+    "item_quantity": 1,
+    "item_price": 180,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "TrophyGrowth",
+    "item_quantity": 1,
+    "item_price": 2100,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "TrophyHare",
+    "item_quantity": 1,
+    "item_price": 900,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "TrophyHatchling",
+    "item_quantity": 1,
+    "item_price": 200,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TrophyKvastur",
+    "item_quantity": 1,
+    "item_price": 30,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TrophyLeech",
+    "item_quantity": 1,
+    "item_price": 225,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "TrophyLox",
+    "item_quantity": 1,
+    "item_price": 2280,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "TrophyMorgen",
+    "item_quantity": 1,
+    "item_price": 11200,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "TrophyNeck",
+    "item_quantity": 1,
+    "item_price": 40,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TrophySeeker",
+    "item_quantity": 1,
+    "item_price": 2600,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "TrophySeekerBrute",
+    "item_quantity": 1,
+    "item_price": 4500,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "TrophySerpent",
+    "item_quantity": 1,
+    "item_price": 400,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TrophySGolem",
+    "item_quantity": 1,
+    "item_price": 1800,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "TrophySkeleton",
+    "item_quantity": 1,
+    "item_price": 120,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "TrophySkeletonHildir",
+    "item_quantity": 1,
+    "item_price": 72,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "TrophySkeletonPoison",
+    "item_quantity": 1,
+    "item_price": 210,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "TrophySurtling",
+    "item_quantity": 1,
+    "item_price": 325,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "TrophyTick",
+    "item_quantity": 1,
+    "item_price": 2300,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "TrophyUlv",
+    "item_quantity": 1,
+    "item_price": 960,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "TrophyVolture",
+    "item_quantity": 1,
+    "item_price": 1440,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "TrophyWolf",
+    "item_quantity": 1,
+    "item_price": 600,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "TrophyWraith",
+    "item_quantity": 1,
+    "item_price": 500,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "Turnip",
+    "item_quantity": 30,
+    "item_price": 18,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TurnipSeeds",
+    "item_quantity": 50,
+    "item_price": 15,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TurnipStew",
+    "item_quantity": 10,
+    "item_price": 75,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TurretBolt",
+    "item_quantity": 50,
+    "item_price": 48,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TurretBoltBone",
+    "item_quantity": 50,
+    "item_price": 27,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "TurretBoltFlametal",
+    "item_quantity": 50,
+    "item_price": 1320,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "TurretBoltWood",
+    "item_quantity": 50,
+    "item_price": 66,
+    "must_defeated_boss": "defeated_eikthyr"
+  },
+  {
+    "item_prefab": "UndeadBjornRibcage",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "Vineberry",
+    "item_quantity": 50,
+    "item_price": 22,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "VineberrySeeds",
+    "item_quantity": 50,
+    "item_price": 25,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "VoltureEgg",
+    "item_quantity": 5,
+    "item_price": 1320,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "VoltureMeat",
+    "item_quantity": 20,
+    "item_price": 1600,
+    "must_defeated_boss": "defeated_queen"
+  },
+  {
+    "item_prefab": "Wishbone",
+    "item_quantity": 1,
+    "item_price": 1500,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "Wisp",
+    "item_quantity": 10,
+    "item_price": 1800,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "WitheredBone",
+    "item_quantity": 20,
+    "item_price": 150,
+    "must_defeated_boss": "defeated_gdking"
+  },
+  {
+    "item_prefab": "WolfClaw",
+    "item_quantity": 10,
+    "item_price": 480,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "WolfFang",
+    "item_quantity": 20,
+    "item_price": 280,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "WolfHairBundle",
+    "item_quantity": 10,
+    "item_price": 220,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "WolfJerky",
+    "item_quantity": 10,
+    "item_price": 480,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "WolfMeat",
+    "item_quantity": 20,
+    "item_price": 200,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "WolfMeatSkewer",
+    "item_quantity": 20,
+    "item_price": 198,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "WolfPelt",
+    "item_quantity": 10,
+    "item_price": 360,
+    "must_defeated_boss": "defeated_bonemass"
+  },
+  {
+    "item_prefab": "Wood",
+    "item_quantity": 50,
+    "item_price": 5,
+    "must_defeated_boss": ""
+  },
+  {
+    "item_prefab": "YagluthDrop",
+    "item_quantity": 1,
+    "item_price": 7200,
+    "must_defeated_boss": "defeated_dragon"
+  },
+  {
+    "item_prefab": "YggdrasilPorridge",
+    "item_quantity": 5,
+    "item_price": 10557,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "YggdrasilWood",
+    "item_quantity": 20,
+    "item_price": 1000,
+    "must_defeated_boss": "defeated_goblinking"
+  },
+  {
+    "item_prefab": "YmirRemains",
+    "item_quantity": 3,
+    "item_price": 2000,
+    "must_defeated_boss": "defeated_bonemass"
+  }
+]

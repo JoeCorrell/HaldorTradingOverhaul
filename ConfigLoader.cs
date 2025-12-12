@@ -11,8 +11,8 @@ namespace HaldorOverhaul
         private static string BuyFile => Path.Combine(Paths.ConfigPath, "HaldorOverhaul.haldor.buy.json");
         private static string SellFile => Path.Combine(Paths.ConfigPath, "HaldorOverhaul.haldor.sell.json");
 
-        public static List<TradeEntry> BuyEntries { get; private set; } = new();
-        public static List<TradeEntry> SellEntries { get; private set; } = new();
+        public static List<TradeEntry> BuyEntries { get; private set; } = new List<TradeEntry>();
+        public static List<TradeEntry> SellEntries { get; private set; } = new List<TradeEntry>();
 
         public static void Initialize()
         {
@@ -40,13 +40,13 @@ namespace HaldorOverhaul
         {
             try
             {
-                BuyEntries = JsonConvert.DeserializeObject<List<TradeEntry>>(File.ReadAllText(BuyFile)) ?? new();
+                BuyEntries = JsonConvert.DeserializeObject<List<TradeEntry>>(File.ReadAllText(BuyFile)) ?? new List<TradeEntry>();
                 HaldorOverhaul.Log.LogInfo($"[ConfigLoader] Loaded {BuyEntries.Count} BUY entries.");
             }
             catch (Exception ex)
             {
                 HaldorOverhaul.Log.LogError($"[ConfigLoader] Error loading BUY config: {ex}");
-                BuyEntries = new();
+                BuyEntries = new List<TradeEntry>();
             }
         }
 
@@ -54,24 +54,24 @@ namespace HaldorOverhaul
         {
             try
             {
-                SellEntries = JsonConvert.DeserializeObject<List<TradeEntry>>(File.ReadAllText(SellFile)) ?? new();
+                SellEntries = JsonConvert.DeserializeObject<List<TradeEntry>>(File.ReadAllText(SellFile)) ?? new List<TradeEntry>();
                 HaldorOverhaul.Log.LogInfo($"[ConfigLoader] Loaded {SellEntries.Count} SELL entries.");
             }
             catch (Exception ex)
             {
                 HaldorOverhaul.Log.LogError($"[ConfigLoader] Error loading SELL config: {ex}");
-                SellEntries = new();
+                SellEntries = new List<TradeEntry>();
             }
         }
 
         private static string DefaultBuyJson() => JsonConvert.SerializeObject(new List<TradeEntry>
         {
-            new() { prefab = "Wood", stack = 50, price = 25, requiredGlobalKey = "defeated_eikthyr" }
+            new TradeEntry() { prefab = "Wood", stack = 50, price = 25, requiredGlobalKey = "defeated_eikthyr" }
         }, Formatting.Indented);
 
         private static string DefaultSellJson() => JsonConvert.SerializeObject(new List<TradeEntry>
         {
-            new() { prefab = "Wood", stack = 1, price = 1 }
+            new TradeEntry() { prefab = "Wood", stack = 1, price = 1 }
         }, Formatting.Indented);
     }
 
